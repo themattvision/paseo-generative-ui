@@ -1,5 +1,7 @@
 # Catalogo Generative UI
 
+Nota (OpenUI): `InstagramPost(images, handle?, name?, avatar?, caption?)` accetta in `images` percorsi di immagini e di video (mp4, mov, m4v, webm). Solo la slide visibile parte, in loop e muta; in basso a sinistra un pulsante volume tondo da 28 punti compare solo se il video ha audio (stato condiviso fra le slide, muto di default); le altre slide mostrano il primo fotogramma. Il plugin serve una copia leggera preparata con ffmpeg (RPC `video.poster` e `video.load`, cache in `plugin-data/generative-ui/video-cache/`, tetto 6 MiB e 60 secondi). Riproduzione su desktop e web; sul telefono fermo immagine con icona play. Dettagli in `guida-agenti.md`, sezione «Video nelle slide».
+
 La spec è un solo nodo JSON. I contenitori usano `children`. Il limite è 8 livelli e 200 nodi. Il renderer mostra un messaggio discreto per i tipi futuri non ancora supportati.
 
 ## stack

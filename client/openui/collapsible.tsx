@@ -18,16 +18,27 @@ const Collapsible: Renderer = ({ props, renderNode }) => {
   const [measured, setMeasured] = useState(0);
   const progress = useRef(new Animated.Value(open ? 1 : 0)).current;
   const first = useRef(true);
+  // TRAPPOLA (27 novembre 2026, richiesta di Matteo: «la spiegazione dentro l'accordion non si seleziona»). SINTOMO:
+  // su iPhone il testo dentro il Collapsible aperto dava solo «Copy» sull'intero paragrafo, mentre fuori si selezionava
+  // normalmente. Ipotesi di causa: involucro con altezza animata, overflow nascosto, opacità animata e contenuto
+  // assoluto restano anche a apertura finita. Correzione: a apertura finita (`settled`) l'involucro e il contenuto
+  // tornano nel flusso normale, senza altezza fissa, senza overflow, senza opacità e senza posizione assoluta (stessi
+  // elementi, solo stili diversi, così i figli non si rimontano).
+  const [settled, setSettled] = useState(props.defaultOpen === true);
 
   useEffect(() => {
     // Nessuna animazione al primo disegno: parte già nello stato giusto (defaultOpen).
     if (first.current) { first.current = false; return; }
+    setSettled(false);
     Animated.timing(progress, {
       toValue: open ? 1 : 0,
       duration: DURATION_MS,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: false, // l'altezza non si anima con il driver nativo
-    }).start();
+    }).start(({ finished }) => {
+      // A apertura finita il contenuto torna nel flusso normale (vedi `settled`).
+      if (finished && open) setSettled(true);
+    });
   }, [open, progress]);
 
   const height = progress.interpolate({ inputRange: [0, 1], outputRange: [0, Math.max(measured, 0)] });
@@ -57,11 +68,11 @@ const Collapsible: Renderer = ({ props, renderNode }) => {
         pointerEvents={open ? "auto" : "none"}
         accessibilityElementsHidden={!open}
         importantForAccessibility={open ? "auto" : "no-hide-descendants"}
-        style={{ height, opacity, overflow: "hidden" }}
+        style={settled ? undefined : { height, opacity, overflow: "hidden" }}
       >
         <View
-          // Assoluto: la sua altezza naturale non dipende da quella animata dell'involucro.
-          style={{ position: "absolute", top: 0, left: 0, right: 0 }}
+          // Assoluto durante l'animazione: la sua altezza naturale non dipende da quella animata dell'involucro.
+          style={settled ? undefined : { position: "absolute", top: 0, left: 0, right: 0 }}
           onLayout={(event) => {
             const next = Math.round(event.nativeEvent.layout.height);
             setMeasured((previous) => (previous === next ? previous : next));

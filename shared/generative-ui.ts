@@ -13,6 +13,7 @@ export const embeddedImagePattern = /data:image\/[a-z0-9.+-]+;base64,[A-Za-z0-9+
 
 const generativeUiShape = z.object({
   title: z.string().optional(),
+  audioSources: z.record(z.string(), z.string()).optional(),
   /** Added by the bridge so UI events can name their timeline row. */
   rowId: z.string().min(1).optional(),
   spec: specNodeSchema.optional(),

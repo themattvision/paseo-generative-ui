@@ -5,6 +5,10 @@ import { join } from "node:path";
 import type { PluginHookContext, PluginServerContext } from "@getpaseo/plugin/server";
 import { loadLocalImage, localImagePaths, normalizeImagePath } from "./server/local-images.js";
 import { loadImage } from "./shared/images.js";
+import { loadAudio } from "./shared/audio.js";
+import { loadVideo, loadVideoPoster, localVideoPaths } from "./shared/video.js";
+import { posterDataUri, prepareVideo, previewDataUri } from "./server/video-previews.js";
+import { authorizeAudioSources, createAudioLoader } from "./server/audio-previews.js";
 import { mcpProgram } from "./server/mcp-program.js";
 import {
   embeddedImagePattern,
@@ -85,6 +89,30 @@ export default function contribute(server: PluginServerContext) {
     if (!imagePaths.has(file)) throw new Error("Image not available.");
     return { uri: loadLocalImage(file, 170 * 1024) };
   });
+  server.handle(loadAudio, createAudioLoader(token));
+  // RPC dei video delle slide: solo file dichiarati da un blocco show_ui, versione leggera in cache (server/video-previews.ts).
+  const servedVideo = async (path: string) => {
+    const file = normalizeImagePath(path);
+    if (!imagePaths.has(file)) throw new Error("Video not available.");
+    return prepareVideo(file);
+  };
+  server.handle(loadVideoPoster, async ({ path }) => {
+    try {
+      const prepared = await servedVideo(path);
+      return { ok: true, poster: posterDataUri(prepared), hasAudio: prepared.hasAudio };
+    } catch (error) {
+      return { ok: false, hasAudio: false, message: error instanceof Error ? error.message : "Video not available." };
+    }
+  });
+  server.handle(loadVideo, async ({ path }) => {
+    try {
+      const prepared = await servedVideo(path);
+      if (!prepared.previewOk) return { ok: false, hasAudio: prepared.hasAudio, clipped: prepared.clipped, message: "Video too heavy for the preview." };
+      return { ok: true, uri: previewDataUri(prepared), hasAudio: prepared.hasAudio, clipped: prepared.clipped };
+    } catch (error) {
+      return { ok: false, hasAudio: false, clipped: false, message: error instanceof Error ? error.message : "Video not available." };
+    }
+  });
   const pendingRows = new Map<string, Map<string, ReturnType<typeof generativeUiSchema.parse>>>();
   async function flushPending(agentId: string) {
     const queue = pendingRows.get(agentId);
@@ -122,7 +150,7 @@ export default function contribute(server: PluginServerContext) {
       // (il daemon rifiuta righe plugin oltre 64 KiB, sintomo del 25 novembre: carosello da 13 slide che non
       // compariva mai). Si controlla che esistano e si registrano nell'elenco servito dall'RPC images.load.
       if (typeof data.openui === "string") {
-        for (const rawPath of localImagePaths(data.openui)) {
+        for (const rawPath of [...localImagePaths(data.openui), ...localVideoPaths(data.openui)]) {
           const file = normalizeImagePath(rawPath);
           if (!existsSync(file) || !statSync(file).isFile()) {
             throw new Error(`Image not found: ${file}. Pass a file that exists on this computer.`);
@@ -145,7 +173,9 @@ export default function contribute(server: PluginServerContext) {
       }
       const checked = generativeUiSchema.safeParse(data);
       if (!checked.success) throw new Error(checked.error.issues[0]?.message ?? "Invalid interface data.");
-      const clean = sanitizeGenerativeUiData({ ...checked.data, rowId });
+      const source = checked.data.openui;
+      const audioSources = source ? await authorizeAudioSources(source, token) : undefined;
+      const clean = sanitizeGenerativeUiData({ ...checked.data, rowId, audioSources });
       if (Buffer.byteLength(JSON.stringify(clean), "utf8") > maxGenerativeUiDataBytes) {
         throw new Error("Interface data exceeds the 64 KiB limit.");
       }

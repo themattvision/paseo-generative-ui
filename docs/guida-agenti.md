@@ -20,6 +20,27 @@ PREFERISCI `show_ui({ title?, openui, id? })` (dal 9 novembre 2026): `openui` è
 
 Bottoni e form ti arrivano come messaggio: `[Azione UI] id=<azione> riga=<riga> titolo=<titolo> valori=<JSON>`. Rispondi all'azione senza chiedere di nuovo gli stessi dati. Per default un controllo si può usare una volta (`once: true`); `once: false` per azioni ripetibili.
 
+## Far ascoltare un file nella chat
+
+Su Paseo desktop e web, usa `root = Col([Audio("/percorso/assoluto/registrazione.wav", "Registrazione originale")])`. Usa un file sul computer che esegue il daemon. Chi legge avvia l’audio premendo «Ascolta».
+
+Il plugin riproduce i piccoli WAV PCM come sono. Con FFmpeg converte gli altri formati leggibili, come MP3, M4A, AAC, FLAC, OGG e Opus. Per registrazioni lunghe riproduce i primi due minuti e lo indica accanto al player. Il file viene letto al momento dell’ascolto. Su iOS e Android l’app invita ad aprire la stessa chat su desktop.
+
+## Video nelle slide di un carosello Instagram
+
+`InstagramPost` accetta anche video nello stesso elenco `images`: `InstagramPost(["/percorso/01.png", "/percorso/02.mp4", "/percorso/03.mp4", "/percorso/07.png"], "themattvision")`. Il percorso è assoluto, sul computer che esegue il daemon, con estensione mp4, mov, m4v o webm (un URL https a un video vale solo su desktop e web). Si mescolano liberamente con le immagini, nell'ordine delle slide.
+
+Come si comporta (come su Instagram):
+- parte e va in loop solo la slide che si sta guardando, muta; le altre mostrano il primo fotogramma e il cambio è immediato quando si scorre;
+- in basso a sinistra c'è un pulsante volume piccolo (tondo, 28 punti), mostrato solo se il video ha una traccia audio: un tocco accende il suono e resta acceso passando da un video all'altro; un tocco sul video lo mette in pausa;
+- nella scheda Grid i video hanno il primo fotogramma con una piccola icona play.
+
+Limiti e trasporto:
+- il plugin non manda l'originale: con ffmpeg (encoder hardware del Mac) prepara una copia leggera, 540 px di larghezza, circa 0,8 Mbit/s, massimo 60 secondi, e la tiene in cache in `~/.paseo/plugin-data/generative-ui/video-cache/`; l'originale resta com'è. Un mp4 da 28 MB diventa di pochi MB. Se anche alla qualità minima supera 6 MiB la slide resta un fermo immagine con l'icona play;
+- la prima apertura di un video nuovo richiede qualche secondo di codifica (poi è in cache);
+- riproduzione solo su Paseo desktop e web (elemento video del browser). L'app nativa del telefono non offre ai plugin un riproduttore video: lì la slide è il primo fotogramma con l'icona play e la scritta «Video: plays on desktop». Se Matteo guarda dal telefono avvisalo e, se serve, dagli il file con Scambio AI;
+- la riga della chat porta solo i percorsi, quindi i file devono restare dov'erano (meglio in `Da conservare/`).
+
 ## Aprire un'anteprima a schermo intero (Finale iPhone)
 
 Un'anteprima si mostra con un bottone, mai da sola: `Button("Apri l'anteprima", @OpenUrl("paseo-preview:///percorso/assoluto/pagina.html"), "solid")`. Su Finale iPhone si apre la WebView nativa dell'app a tutto schermo (pulsante di chiusura in alto a destra); un URL `https` nello stesso bottone apre la stessa WebView invece di Safari. Regole per il file:

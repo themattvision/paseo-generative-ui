@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { embeddedImagePattern, generativeUiSchema } from "../shared/generative-ui.js";
 import { checkOpenUi, maxOpenUiChars } from "../shared/openui-signatures.js";
 import { embedLocalImages, localImagePaths } from "../server/local-images.js";
+import { isVideoPath, localVideoPaths } from "../shared/video.js";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -43,6 +44,14 @@ const instagramOpenUi = [
 assert.deepEqual(checkOpenUi(instagramOpenUi), { ok: true }, "InstagramPost con immagini, handle, nome, avatar e didascalia deve passare checkOpenUi");
 assert.deepEqual(localImagePaths(instagramOpenUi).sort(), ["/tmp/a.png", "/tmp/avatar.jpg", "/tmp/b.png"], "i percorsi dentro gli elenchi di InstagramPost vanno incorporati");
 assert.deepEqual(localImagePaths('x = Image("/tmp/c.png", "alt")'), ["/tmp/c.png"], "Image con percorso locale resta riconosciuta");
+// Video nelle slide (29 novembre 2026): l'estensione decide cosa è un video, e i percorsi video si registrano a parte.
+const videoOpenUi = 'root = Col([post])\npost = InstagramPost(["/tmp/a.png", "/tmp/b.mp4", "/tmp/c.MOV", "https://x.test/d.webm"], "h")';
+assert.deepEqual(checkOpenUi(videoOpenUi), { ok: true }, "InstagramPost con slide video deve passare checkOpenUi");
+assert.deepEqual(localVideoPaths(videoOpenUi).sort(), ["/tmp/b.mp4", "/tmp/c.MOV"], "solo i percorsi locali di video vengono registrati");
+assert.deepEqual(localImagePaths(videoOpenUi), ["/tmp/a.png"], "un video non è registrato come immagine");
+assert.equal(isVideoPath("/tmp/x.m4v"), true);
+assert.equal(isVideoPath("https://x.test/d.webm?x=1"), true);
+assert.equal(isVideoPath("/tmp/x.png"), false);
 
 const unresolved = 'root = Col([titolo, mancante])\ntitolo = Title("Ciao")';
 const unresolvedCheck = checkOpenUi(unresolved);

@@ -6,7 +6,7 @@ import { look, space } from "./tokens.js";
 import { Squircle } from "./squircle.js";
 import { rememberPressedLabel } from "../pressed.js";
 
-export type UiContext = { theme: PluginTheme; compact: boolean; agentId: string; rowId: string; title?: string; onAction: (event: Action & { agentId: string }) => Promise<void> };
+export type UiContext = { theme: PluginTheme; compact: boolean; agentId: string; rowId: string; title?: string; audioSources?: Record<string, string>; onAction: (event: Action & { agentId: string }) => Promise<void> };
 
 export function UiText({ children, variant = "body", context }: { children: string; variant?: "title" | "heading" | "body" | "caption" | "mono"; context: UiContext }) {
   const { theme, compact } = context;

@@ -11,8 +11,9 @@ import { collapsibleRenderers } from "./collapsible.js";
 import { instagramRenderers } from "./instagram.js";
 import { controlRenderers } from "./controls.js";
 import { lucideName, mediaRenderers } from "./media.js";
-import { Icon as PaseoIcon, useToast } from "@getpaseo/plugin/client/ui";
+import { Icon as PaseoIcon, Markdown, useToast } from "@getpaseo/plugin/client/ui";
 import { openAgentChat } from "../agent-nav.js";
+import { Audio } from "./audio.js";
 import { useFinaleGlass } from "../finale-glass.js";
 import { LinkedText, Prose } from "./rich-text.js";
 
@@ -52,9 +53,19 @@ const Card: Renderer = ({ props, renderNode }) => {
 
 const titleSize = { sm: 16, md: 20, lg: 24, xl: 30, "2xl": 40, "3xl": 52 } as const;
 
+// Titolo come intestazione Markdown dell'app: selezione vera con maniglie (come il testo della chat) invece del
+// menu «Copia» che copia tutto e non evidenzia nulla (SINTOMO 29 novembre 2026: il codice di accesso grande non si selezionava).
+const titleHeading = { sm: "###", md: "###", lg: "##", xl: "#", "2xl": "#", "3xl": "#" } as const;
+const markdownSpecials = /([\\`*_{}\[\]<>#|~])/g;
+
 const Title: Renderer = ({ props }) => {
   const context = useUi();
   const size = titleSize[props.size as keyof typeof titleSize] ?? 24;
+  const text = String(props.text ?? "");
+  if (text.trim() && !text.includes("\n")) {
+    const heading = titleHeading[props.size as keyof typeof titleHeading] ?? "##";
+    return <Markdown>{`${heading} ${text.replace(markdownSpecials, "\\$1")}`}</Markdown>;
+  }
   return <Text selectable accessibilityRole="header" style={{ color: context.theme.colors.foreground, fontSize: size, lineHeight: Math.round(size * 1.1), fontWeight: "600", letterSpacing: -size * 0.02 }}>{props.text}</Text>;
 };
 
@@ -243,7 +254,7 @@ const Chart: Renderer = ({ props }) => {
 };
 
 const renderers: Record<string, Renderer> = {
-  Col, Row, Card, Title, Text: Text_, Caption, Badge, Button, AgentLink, Table, Chart, ...contentRenderers, ...collapsibleRenderers, ...instagramRenderers, ...controlRenderers, ...mediaRenderers,
+  Col, Row, Card, Title, Text: Text_, Caption, Badge, Button, AgentLink, Table, Chart, Audio, ...contentRenderers, ...collapsibleRenderers, ...instagramRenderers, ...controlRenderers, ...mediaRenderers,
 };
 
 export const openUiLibrary = createLibrary({

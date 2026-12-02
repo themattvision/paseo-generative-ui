@@ -157,8 +157,16 @@ export const openUiComponentDefs: { name: string; description: string; props: z.
     }),
   },
   {
+    name: "Audio",
+    description: "Inline audio preview on Paseo desktop and web. Pass an absolute local file path on the daemon (WAV, MP3, M4A, AAC, FLAC, OGG, Opus, or another audio format FFmpeg can read), then an optional label. Playback starts on click. For long recordings the player previews the first two minutes.",
+    props: z.object({
+      src: z.string().min(1).max(2048),
+      label: z.string().max(200).optional(),
+    }),
+  },
+  {
     name: "InstagramPost",
-    description: "Instagram-style preview of a post or carousel inside the chat: a Grid and an Instagram tab, header with profile photo, name and verified check, swipeable slides with an n/N counter and dots, icons and caption. Tapping a slide opens it full screen with zoom. images is an array of absolute file paths on the computer running the daemon (for example [\"/Users/.../01.png\", \"/Users/.../02.png\"]), embedded and shrunk by the plugin so they are visible from the phone too, or of image URLs. Use it for every carousel or multi-image preview; for a single picture use Image. avatar is an optional profile photo path.",
+    description: "Instagram-style preview of a post or carousel inside the chat: a Grid and an Instagram tab, header with profile photo, name and verified check, swipeable slides with an n/N counter and dots, icons and caption. Tapping a slide opens it full screen with zoom. images is an array of absolute file paths on the computer running the daemon (for example [\"/Users/.../01.png\", \"/Users/.../02.png\"]), embedded and shrunk by the plugin so they are visible from the phone too, or of image URLs. Use it for every carousel or multi-image preview; for a single picture use Image. avatar is an optional profile photo path. Slides can also be VIDEOS: pass the absolute path of an mp4, mov, m4v or webm file in the same array (mixed with images, in order). Only the slide being viewed plays, in a loop and muted, with a small volume button at the bottom left when the video has audio; the other slides show the first frame. Playback works on Paseo desktop and web; on the phone app a video slide stays a still frame with a play icon. The plugin prepares a light preview copy (up to 60 seconds), the original is untouched.",
     props: z.object({
       images: z.array(z.string()),
       handle: z.string().optional(),
@@ -316,6 +324,10 @@ const validationLibrary = createLibrary({
   components: openUiComponentDefs.map((def) => defineComponent({ ...def, component: () => null })),
 });
 
+export function parseOpenUi(source: string) {
+  return createParser(validationLibrary.toJSONSchema()).parse(source);
+}
+
 export const maxOpenUiChars = 20000;
 
 export type OpenUiCheck = { ok: true } | { ok: false; message: string };
@@ -324,7 +336,7 @@ export type OpenUiCheck = { ok: true } | { ok: false; message: string };
 export function checkOpenUi(source: string): OpenUiCheck {
   if (source.trim() === "") return { ok: false, message: "The openui field is empty." };
   if (source.length > maxOpenUiChars) return { ok: false, message: `The openui field exceeds ${maxOpenUiChars} characters.` };
-  const result = createParser(validationLibrary.toJSONSchema()).parse(source);
+  const result = parseOpenUi(source);
   const lines = source.split("\n");
   if (result.meta.unresolved.length > 0) {
     const name = result.meta.unresolved[0];

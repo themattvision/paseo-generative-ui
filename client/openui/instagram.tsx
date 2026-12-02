@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Image, Pressable, ScrollView, Text, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, type ViewStyle } from "react-native";
 import { Icon as PaseoIcon } from "@getpaseo/plugin/client/ui";
 import { Squircle } from "../ds/squircle.js";
@@ -6,6 +6,8 @@ import { space } from "../ds/tokens.js";
 import { ImageViewer } from "./image-viewer.js";
 import { isImageRef, peekImage, RefImage, useResolvedImage } from "./local-image.js";
 import { useUi, type Renderer } from "./base.js";
+import { isVideoPath } from "../../shared/video.js";
+import { VideoSlide, VideoThumb } from "./video-slide.js";
 
 // ANTEPRIMA DI UN POST INSTAGRAM NELLA CHAT (25 novembre 2026, richiesta di Matteo: «l'anteprima delle immagini singole,
 // l'anteprima del carosello di Instagram e tutto, me lo mostri qui dentro la chat con l'intelligent UI, proprio quella
@@ -70,6 +72,8 @@ const InstagramPost: Renderer = ({ props }) => {
   const [index, setIndex] = useState(0);
   const [width, setWidth] = useState(0);
   const [viewer, setViewer] = useState<number | null>(null);
+  // Come su Instagram: muto di default, e dopo il tocco sul volume l'audio resta acceso passando da un video all'altro.
+  const [muted, setMuted] = useState(true);
   const scrollRef = useRef<ScrollView | null>(null);
   const total = images.length;
 
@@ -83,6 +87,11 @@ const InstagramPost: Renderer = ({ props }) => {
     const next = Math.round(event.nativeEvent.contentOffset.x / width);
     if (next >= 0 && next < total) setIndex(next);
   };
+  // Tornando alla scheda Instagram (o dopo la misura) la fila riparte dalla slide corrente, non dalla prima.
+  useEffect(() => {
+    if (tab === "instagram" && width > 0) scrollRef.current?.scrollTo({ x: index * width, animated: false });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab, width]);
   const onLayout = (event: LayoutChangeEvent) => setWidth(Math.round(event.nativeEvent.layout.width));
 
   if (total === 0) {
@@ -104,10 +113,10 @@ const InstagramPost: Renderer = ({ props }) => {
               key={position}
               accessibilityRole="imagebutton"
               accessibilityLabel={`Slide ${position + 1} of ${total}`}
-              onPress={() => setViewer(position)}
+              onPress={() => (isVideoPath(uri) ? (setIndex(position), setTab("instagram")) : setViewer(position))}
               style={{ width: "32.4%", aspectRatio: 0.8, overflow: "hidden", borderRadius: space[8], backgroundColor: theme.colors.surface1 }}
             >
-              <RefImage src={uri} resizeMode="cover" style={{ width: "100%", height: "100%" }} />
+              {isVideoPath(uri) ? <VideoThumb src={uri} /> : <RefImage src={uri} resizeMode="cover" style={{ width: "100%", height: "100%" }} />}
             </Pressable>
           ))}
         </View>
@@ -131,9 +140,15 @@ const InstagramPost: Renderer = ({ props }) => {
                 style={{ width, height: "100%" }}
               >
                 {images.map((uri, position) => (
-                  <Pressable key={position} accessibilityRole="imagebutton" accessibilityLabel={`Slide ${position + 1} of ${total}, open full screen`} onPress={() => setViewer(position)} style={{ width, height: "100%" }}>
-                    <RefImage src={uri} resizeMode="cover" style={{ width, height: "100%" }} />
-                  </Pressable>
+                  isVideoPath(uri) ? (
+                    <View key={position} style={{ width, height: "100%" }}>
+                      <VideoSlide src={uri} active={position === index} near={Math.abs(position - index) === 1} muted={muted} onToggleMuted={() => setMuted((value) => !value)} />
+                    </View>
+                  ) : (
+                    <Pressable key={position} accessibilityRole="imagebutton" accessibilityLabel={`Slide ${position + 1} of ${total}, open full screen`} onPress={() => setViewer(position)} style={{ width, height: "100%" }}>
+                      <RefImage src={uri} resizeMode="cover" style={{ width, height: "100%" }} />
+                    </Pressable>
+                  )
                 ))}
               </ScrollView>
             ) : null}
