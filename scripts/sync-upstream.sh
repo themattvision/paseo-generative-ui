@@ -1,4 +1,5 @@
 #!/bin/bash
+# Serve soltanto al Mac principale: lo usa il LaunchAgent di manutenzione, non serve su altri computer.
 # Aggiornamento automatico del renderer OpenUI del plugin generative-ui.
 # Lanciato ogni 6 ore dal LaunchAgent com.matteozampieri.generative-ui-upstream-sync.
 # Cosa fa:

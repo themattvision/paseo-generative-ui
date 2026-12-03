@@ -51,3 +51,5 @@ Squircle smoothing 1, giallo #fffb00 solo accento (mai pastiglie gialle piene co
 ## Stato
 
 Fasi 1 a 3 fatte (fondazione, catalogo, azioni, persistenza, HTML). Mancano verifiche visive reali su desktop e mobile (cliccare un bottone, resa web del frame HTML): aggiornare qui l'esito.
+
+Portabilità (3 dicembre 2026): il PATH del server si divide con path.delimiter. Lo script scripts/sync-upstream.sh serve solo al Mac principale.

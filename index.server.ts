@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { existsSync, statSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 import type { PluginHookContext, PluginServerContext } from "@getpaseo/plugin/server";
 import { loadLocalImage, localImagePaths, normalizeImagePath } from "./server/local-images.js";
 import { loadImage } from "./shared/images.js";
@@ -39,7 +39,7 @@ function tryListen(bridge: Server, port: number): Promise<boolean> {
 }
 
 function resolveNodeCommand(): string {
-  for (const directory of (process.env.PATH ?? "").split(":")) {
+  for (const directory of (process.env.PATH ?? "").split(delimiter)) {
     const candidate = join(directory, "node");
     if (existsSync(candidate)) return candidate;
   }
