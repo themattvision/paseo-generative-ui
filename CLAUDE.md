@@ -54,3 +54,4 @@ Squircle smoothing 1, giallo #fffb00 solo accento (mai pastiglie gialle piene co
 Fasi 1 a 3 fatte (fondazione, catalogo, azioni, persistenza, HTML). Mancano verifiche visive reali su desktop e mobile (cliccare un bottone, resa web del frame HTML): aggiornare qui l'esito.
 
 Portabilità (3 dicembre 2026): il PATH del server si divide con path.delimiter. Lo script scripts/sync-upstream.sh serve solo al Mac principale.
+- AGENTLINK SU ALTRI COMPUTER (5 dicembre 2026): quinto argomento facoltativo `serverId` (`AgentLink("Apri la chat", "<agentId>", "solid", null, "srv_...")`) per aprire una chat che sta su un altro host (VPS `srv_-5KsTItB6xyE`). Senza `serverId` resta l'host della chat corrente. Il telefono deve avere quell'host collegato in Paseo, altrimenti l'apertura fallisce.
