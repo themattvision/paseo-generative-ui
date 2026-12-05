@@ -186,7 +186,7 @@ const AgentLink: Renderer = ({ props }) => {
   return (
     <ButtonView
       label={props.label} variant={props.variant ?? "soft"} icon={props.icon ?? "message-square"}
-      onPress={() => { if (!openAgentChat(String(props.agentId))) toast.show("Cannot open the chat", { variant: "error" }); }}
+      onPress={() => { if (!openAgentChat(String(props.agentId), props.serverId ? String(props.serverId) : undefined)) toast.show("Cannot open the chat", { variant: "error" }); }}
     />
   );
 };

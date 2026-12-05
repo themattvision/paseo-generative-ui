@@ -31,7 +31,7 @@ Text(text: string | any[], size?: "xs" | "sm" | "md" | "lg", color?: string, wei
 Caption(text: string, color?: string) — Small secondary text.
 Badge(text: string, color?: "neutral" | "info" | "success" | "warning" | "danger" | "purple" | "pink") — Short colored label.
 Button(label: string, action?: any, variant?: "solid" | "outline" | "soft" | "ghost", color?: "primary" | "danger" | "success", size?: "sm" | "md" | "lg", icon?: string, disabled?: boolean, block?: boolean) — Button. The action can be @ToAssistant, @OpenUrl, @Set, @Reset or @CopyToClipboard.
-AgentLink(label: string, agentId: string, variant?: "solid" | "outline" | "soft" | "ghost", icon?: string) — Button that opens the chat of another Paseo agent (agentId returned by create_agent or list_agents). It sends no message to the agent, it only navigates.
+AgentLink(label: string, agentId: string, variant?: "solid" | "outline" | "soft" | "ghost", icon?: string, serverId?: string) — Button that opens the chat of another Paseo agent (agentId returned by create_agent or list_agents). It sends no message to the agent, it only navigates. serverId (srv_...) only when the agent lives on another host.
 Table(columns: string[], rows: any[][]) — Table. Each row lists its cells in column order.
 Chart(type: "bar" | "line" | "area" | "pie" | "donut" | "scatter", data: Record<string, string | number>[], x?: string, series?: string[], format?: "number" | "currency" | "percent", currency?: string, stacked?: boolean, height?: number) — Chart over data rows. The plugin draws bar and line.
 Divider() — Thin horizontal dividing line.

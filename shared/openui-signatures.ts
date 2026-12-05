@@ -97,12 +97,13 @@ export const openUiComponentDefs: { name: string; description: string; props: z.
   },
   {
     name: "AgentLink",
-    description: "Button that opens the chat of another Paseo agent (agentId returned by create_agent or list_agents). It sends no message to the agent, it only navigates.",
+    description: "Button that opens the chat of another Paseo agent (agentId returned by create_agent or list_agents). It sends no message to the agent, it only navigates. serverId (srv_...) only when the agent lives on another host.",
     props: z.object({
       label: z.string(),
       agentId: z.string(),
       variant: z.enum(["solid", "outline", "soft", "ghost"]).optional(),
       icon: z.string().optional(),
+      serverId: z.string().optional(),
     }),
   },
   {
