@@ -166,6 +166,20 @@ export default function contribute(server: PluginServerContext) {
       watchers.delete(agentId); // senza ascolto resta il comportamento di prima: blocco a fine turno
     }
   }
+  // Chat a cui i blocchi salvati sono già stati rimessi da quando il plugin gira (anche le chat aperte prima di un reload).
+  const replayed = new Set<string>();
+  function replayLater(agentId: string, attempt: number) {
+    setTimeout(async () => {
+      try {
+        // Il client deduplica per id: righe già presenti vengono aggiornate sul posto, non raddoppiate.
+        for (const row of await readRows(agentId)) await append(agentId, row.id, row.data, false);
+        replayed.add(agentId);
+      } catch (error) {
+        if (attempt < 20) replayLater(agentId, attempt + 1);
+        else console.error(`Generative UI: replay failed for ${agentId}:`, error);
+      }
+    }, attempt === 0 ? 1000 : 3000);
+  }
   async function append(agentId: string, id: string, data: ReturnType<typeof generativeUiSchema.parse>, persist: boolean) {
     if (!paseo) throw new Error("Generative UI bridge is not initialized yet.");
     await paseo.agents.ref(agentId).timeline.append({ type: "plugin", id, kind: "generative-ui", version: 1, data });
@@ -293,14 +307,11 @@ export default function contribute(server: PluginServerContext) {
       agentTokens.set(agentToken, request.agentId);
       saveAgentTokens(agentTokens);
     }
-    // Il replay dei blocchi salvati è best effort: se l'agente non è ancora caricato in memoria il daemon
-    // risponde "Unknown agent" e, lasciando propagare l'errore, fetch_agent_timeline_request fallisce e
-    // l'app (telefono incluso) non mostra la timeline della chat. Si salta e si riprova alla prossima apertura.
-    try {
-      for (const row of await readRows(request.agentId)) await append(request.agentId, row.id, row.data, false);
-    } catch {
-      // intenzionalmente ignorato: non deve mai bloccare l'apertura della sessione
-    }
+    // Dopo un riavvio il daemon ricostruisce la timeline dalla cronologia del provider, senza le righe dei
+    // plugin: vanno rimesse. Questo hook gira PRIMA che l'agente esista, quindi un append immediato risponde
+    // sempre "Unknown agent" (10 dicembre 2026: blocchi spariti da tutte le chat dopo il riavvio delle 11:04).
+    // Si rimettono dopo, a sessione aperta, ritentando; mai bloccare l'apertura (fetch_agent_timeline fallirebbe).
+    replayLater(request.agentId, 0);
     return request;
   });
   const removeArchiveHook = server.on("agent.archived", ({ agent }) => {
@@ -314,10 +325,12 @@ export default function contribute(server: PluginServerContext) {
     paseo = context.paseo;
     stopWatching(agent.id);
     await flushPending(agent.id);
+    if (!replayed.has(agent.id)) replayLater(agent.id, 0);
   });
   // Il client del daemon arriva solo con gli eventi: dopo un reload serve il primo evento di una chat qualsiasi.
-  const removeTurnStartHook = server.on("agent.turn_started", (_event, context) => {
+  const removeTurnStartHook = server.on("agent.turn_started", ({ agent }, context) => {
     paseo = context.paseo;
+    if (!replayed.has(agent.id)) replayLater(agent.id, 0);
   });
   return () => {
     for (const agentId of [...watchers.keys()]) stopWatching(agentId);
