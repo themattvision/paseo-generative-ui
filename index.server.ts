@@ -120,6 +120,52 @@ export default function contribute(server: PluginServerContext) {
     pendingRows.delete(agentId);
     for (const [rowId, data] of queue) await append(agentId, rowId, data, true);
   }
+  // Turni lunghi (subagent in background, Matteo 10 dicembre 2026): se dopo show_ui l'agente scrive testo
+  // e poi riprende a lavorare, il blocco esce subito dopo quel testo invece che a fine turno. L'app piega solo
+  // ciò che sta PRIMA dell'ultima risposta di un tratto, quindi una riga messa dopo il testo resta visibile.
+  const watchers = new Map<string, { stop: () => void; sawText: boolean; timer?: ReturnType<typeof setTimeout> }>();
+  function stopWatching(agentId: string) {
+    const watcher = watchers.get(agentId);
+    if (!watcher) return;
+    watchers.delete(agentId);
+    clearTimeout(watcher.timer);
+    watcher.stop();
+  }
+  function flushEarly(agentId: string) {
+    stopWatching(agentId);
+    flushPending(agentId).catch((error) => console.error("Generative UI: early flush failed:", error));
+  }
+  function watchForText(agentId: string) {
+    if (watchers.has(agentId)) return;
+    if (!paseo) {
+      console.error("Generative UI: early display unavailable until the first agent event after a reload.");
+      return;
+    }
+    const watcher: { stop: () => void; sawText: boolean; timer?: ReturnType<typeof setTimeout> } = { stop: () => {}, sawText: false };
+    watchers.set(agentId, watcher);
+    try {
+      const unsubscribe = paseo.agents.ref(agentId).timeline.subscribe((event) => {
+        if (!("event" in event) || event.event.type !== "timeline") return;
+        const kind = event.event.item.type;
+        if (kind === "assistant_message") {
+          // Il testo arriva a pezzi: si aspetta un attimo di silenzio prima di mettere il blocco.
+          watcher.sawText = true;
+          clearTimeout(watcher.timer);
+          watcher.timer = setTimeout(() => flushEarly(agentId), 1500);
+        } else if (watcher.sawText && (kind === "tool_call" || kind === "reasoning")) {
+          flushEarly(agentId);
+        }
+      });
+      watcher.stop = unsubscribe;
+      unsubscribe.ready?.catch((error: unknown) => {
+        console.error("Generative UI: timeline subscription failed:", error);
+        if (watchers.get(agentId) === watcher) watchers.delete(agentId);
+      });
+    } catch (error) {
+      console.error("Generative UI: timeline subscription failed:", error);
+      watchers.delete(agentId); // senza ascolto resta il comportamento di prima: blocco a fine turno
+    }
+  }
   async function append(agentId: string, id: string, data: ReturnType<typeof generativeUiSchema.parse>, persist: boolean) {
     if (!paseo) throw new Error("Generative UI bridge is not initialized yet.");
     await paseo.agents.ref(agentId).timeline.append({ type: "plugin", id, kind: "generative-ui", version: 1, data });
@@ -186,10 +232,12 @@ export default function contribute(server: PluginServerContext) {
       // Il blocco NON si aggiunge subito: una riga inserita fra le chiamate agli strumenti finisce nel
       // gruppo di lavoro che il telefono tiene chiuso. Si accoda e si aggiunge a fine turno (agent.turn_ended),
       // cioè dopo la risposta finale. Con lo stesso id l'ultima versione sostituisce la precedente.
+      // Eccezione: se l'agente scrive testo e poi continua a lavorare, esce prima (watchForText).
       const queue = pendingRows.get(agentId) ?? new Map<string, ReturnType<typeof generativeUiSchema.parse>>();
       queue.delete(rowId);
       queue.set(rowId, parsed);
       pendingRows.set(agentId, queue);
+      watchForText(agentId);
       reply(response, 200, { ok: true });
     } catch (error) {
       reply(response, 400, { error: error instanceof Error ? error.message : "Invalid input." });
@@ -256,6 +304,7 @@ export default function contribute(server: PluginServerContext) {
     return request;
   });
   const removeArchiveHook = server.on("agent.archived", ({ agent }) => {
+    stopWatching(agent.id);
     pendingRows.delete(agent.id);
     void removeRows(agent.id);
     for (const [agentToken, agentId] of agentTokens) if (agentId === agent.id) agentTokens.delete(agentToken);
@@ -263,9 +312,16 @@ export default function contribute(server: PluginServerContext) {
   });
   const removeTurnEndHook = server.on("agent.turn_ended", async ({ agent }, context) => {
     paseo = context.paseo;
+    stopWatching(agent.id);
     await flushPending(agent.id);
   });
+  // Il client del daemon arriva solo con gli eventi: dopo un reload serve il primo evento di una chat qualsiasi.
+  const removeTurnStartHook = server.on("agent.turn_started", (_event, context) => {
+    paseo = context.paseo;
+  });
   return () => {
+    for (const agentId of [...watchers.keys()]) stopWatching(agentId);
+    removeTurnStartHook();
     removeTurnEndHook();
     removeHook();
     removeSessionHook();
