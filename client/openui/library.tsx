@@ -16,6 +16,8 @@ import { openAgentChat } from "../agent-nav.js";
 import { Audio } from "./audio.js";
 import { useFinaleGlass } from "../finale-glass.js";
 import { LinkedText, Prose } from "./rich-text.js";
+import { Feedback } from "./feedback.js";
+import { visualRenderers } from "./visuals.js";
 
 export { OpenUiContext };
 
@@ -254,7 +256,7 @@ const Chart: Renderer = ({ props }) => {
 };
 
 const renderers: Record<string, Renderer> = {
-  Col, Row, Card, Title, Text: Text_, Caption, Badge, Button, AgentLink, Table, Chart, Audio, ...contentRenderers, ...collapsibleRenderers, ...instagramRenderers, ...controlRenderers, ...mediaRenderers,
+  Col, Row, Card, Title, Text: Text_, Caption, Badge, Button, AgentLink, Table, Chart, Audio, Feedback, ...visualRenderers, ...contentRenderers, ...collapsibleRenderers, ...instagramRenderers, ...controlRenderers, ...mediaRenderers,
 };
 
 export const openUiLibrary = createLibrary({

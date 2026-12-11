@@ -4,7 +4,11 @@ Blocks are written in OpenUI Lang, a compact format from the open-intelligent-ui
 
 ## How it works
 
-The plugin adds a small MCP server named `generative-ui` to every agent it starts. The tool talks to a loopback HTTP bridge inside the plugin on `127.0.0.1`, protected by tokens, and the bridge appends the block to the agent's timeline once the turn ends, so it shows below the final answer. Pressing a button sends a short message back to the agent, and the timeline shows the pressed button as a small chip.
+The plugin adds a small MCP server named `generative-ui` to every agent it starts. Its `show_ui` tool uses an authenticated local bridge and appends the block to the chat when the agent continues after a visible message or finishes its turn.
+
+For controls that need to appear during a turn, the agent can put OpenUI directly in a visible reply using a fenced `openui` block. The client renders the controls as soon as the closing fence arrives. Use the tool for local files and for blocks updated by ID.
+
+Feedback lets readers edit and annotate individual items and send the changes together. Flow diagrams expose details on demand. Weighted comparisons recalculate scores in place as readers adjust the weights.
 
 Only agents created after the plugin is installed get the tool. Open a new chat after installing or updating.
 

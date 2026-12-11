@@ -6,6 +6,23 @@ import { isVideoPath, localVideoPaths } from "../shared/video.js";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { splitInlineOpenUi } from "../shared/inline-openui.js";
+
+const uiSource = 'root = Col([Button("Continua", @ToAssistant("Continua"))])';
+const uiFence = "```openui\n" + uiSource + "\n```";
+assert.deepEqual(splitInlineOpenUi("Ecco il pulsante\n\n```openui\nroot", true)?.map(part => part.kind), ["markdown", "pending"]);
+assert.equal(splitInlineOpenUi("```openui\nroot", false), undefined);
+assert.deepEqual(splitInlineOpenUi("Ecco il pulsante\n\n" + uiFence, true)?.[1], { kind: "openui", source: uiSource, fallback: uiFence });
+assert.deepEqual(splitInlineOpenUi("Intro\n" + uiFence + "\nDopo\n" + uiFence, false)?.map(part => part.kind), ["markdown", "openui", "markdown", "openui"]);
+assert.equal(splitInlineOpenUi("````markdown\n" + uiFence + "\n````", false), undefined);
+assert.equal(splitInlineOpenUi("    " + uiFence, false), undefined);
+
+const newComponents = [
+  'root = Col([Feedback(["Prima frase", "Seconda frase"], "Rivedi la bozza")])',
+  'root = Col([FlowDiagram([{label: "Piano", detail: "Leggi la bozza"}, {label: "Verifica"}])])',
+  'root = Col([WeightedComparison([{label: "Costo", weight: 5}], [{label: "Opzione A", scores: [8]}])])',
+];
+for (const example of newComponents) assert.deepEqual(checkOpenUi(example), { ok: true }, example);
 
 const legacy = {
   title: "Stato",

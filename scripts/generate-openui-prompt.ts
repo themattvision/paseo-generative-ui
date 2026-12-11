@@ -10,6 +10,7 @@ const root = join(__dirname, "..");
 
 const preamble = [
   "Use show_ui with the openui field when you want to show a card, a summary, a table or a chart in the chat.",
+  "If the user needs a control before the turn ends, write a fenced ```openui block in your visible assistant message. Close the fence before resuming work. Show that block only once. Use show_ui for local files, audio, video, and for blocks you intend to update by id.",
   "The OpenUI text must contain a root = Col([...]) line; every other line defines a component used by root.",
   "Write all visible text in the language the user is writing in. Use full sentences, no bold, no asterisks and no dashes as connectors.",
   "Show a single show_ui block per answer unless the user explicitly asks for more.",

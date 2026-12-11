@@ -16,6 +16,26 @@ Non usarlo per risposte brevi, spiegazioni discorsive o quando il testo basta. D
 
 PREFERISCI `show_ui({ title?, openui, id? })` (dal 9 novembre 2026): `openui` è testo OpenUI Lang, il linguaggio di thesysdev, con root = Col(...) e i componenti elencati nella descrizione dello strumento (lista completa e sintassi in `openui-prompt.md`, generata dal codice). Il validatore risponde con la riga sbagliata in italiano: correggi e riprova. Il vecchio `show_ui({ title?, spec, id? })` resta valido per i blocchi già esistenti e per l'`html`. `spec` è un solo nodo JSON del catalogo (vedi `catalogo.md`): limiti 8 livelli, 200 nodi, 64 KiB. Con lo stesso `id` aggiorni il blocco invece di crearne uno nuovo (utile per avanzamenti). Dal 6 novembre 2026 il blocco non compare subito: il plugin lo accoda e lo aggiunge a fine turno, dopo la tua risposta finale, così sul telefono non resta nascosto nel gruppo degli strumenti. Quindi la risposta finale deve essere una riga di raccordo ("ecco il riepilogo qui sotto"), non descrivere il contenuto del blocco.
 
+## Mostrare un controllo mentre lavori
+
+Se serve un pulsante prima che il turno finisca, scrivi il blocco dentro un messaggio visibile dell’agente. Chiudi la riga di backtick prima di continuare con gli strumenti.
+
+~~~markdown
+Il pulsante è pronto.
+
+```openui
+root = Col([Button("Apri l’anteprima", @OpenUrl("https://example.com"))])
+```
+~~~
+
+Il client rende il blocco appena riceve la chiusura. Per i file locali, i video, l’audio e gli aggiornamenti di una riga tramite `id` usa `show_ui`.
+
+## Nuovi componenti
+
+- `Feedback(["Prima frase", "Seconda frase"], "Rivedi la bozza")` lascia modificare le frasi e aggiungere note. Tutto parte in un solo messaggio quando la persona preme «Invia feedback».
+- `FlowDiagram([{label: "Piano", detail: "Scrivi la bozza"}, {label: "Verifica"}])` mostra i passaggi in ordine e apre i dettagli al tocco.
+- `WeightedComparison([{label: "Rapidità", weight: 5}], [{label: "Opzione A", scores: [8]}, {label: "Opzione B", scores: [6]}])` ricalcola i punteggi al cambio di un peso. Metti i punteggi nello stesso ordine dei criteri, da 0 a 10.
+
 ## Risposte dell'utente
 
 Bottoni e form ti arrivano come messaggio: `[Azione UI] id=<azione> riga=<riga> titolo=<titolo> valori=<JSON>`. Rispondi all'azione senza chiedere di nuovo gli stessi dati. Per default un controllo si può usare una volta (`once: true`); `once: false` per azioni ripetibili.

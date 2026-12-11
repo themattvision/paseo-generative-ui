@@ -115,6 +115,24 @@ export const openUiComponentDefs: { name: string; description: string; props: z.
     }),
   },
   {
+    name: "Feedback",
+    description: "Editable text and a note for each item. Sends all edits and notes together only when the user presses the send button.",
+    props: z.object({ items: z.array(z.string()), title: z.string().optional() }),
+  },
+  {
+    name: "FlowDiagram",
+    description: "Vertical flow of steps. Tap a step to reveal its optional details.",
+    props: z.object({ steps: z.array(z.object({ label: z.string(), detail: z.string().optional() })) }),
+  },
+  {
+    name: "WeightedComparison",
+    description: "Compare options with weights the user can adjust locally. Weights and scores range from 0 to 10. List each option's scores in criteria order.",
+    props: z.object({
+      criteria: z.array(z.object({ label: z.string(), weight: z.number().min(0).max(10) })),
+      options: z.array(z.object({ label: z.string(), scores: z.array(z.number().min(0).max(10)) })),
+    }),
+  },
+  {
     name: "Chart",
     description: "Chart over data rows. The plugin draws bar and line.",
     props: z.object({

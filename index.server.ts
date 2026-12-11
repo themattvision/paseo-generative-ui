@@ -182,7 +182,8 @@ export default function contribute(server: PluginServerContext) {
   }
   async function append(agentId: string, id: string, data: ReturnType<typeof generativeUiSchema.parse>, persist: boolean) {
     if (!paseo) throw new Error("Generative UI bridge is not initialized yet.");
-    await paseo.agents.ref(agentId).timeline.append({ type: "plugin", id, kind: "generative-ui", version: 1, data });
+    const jsonData = JSON.parse(JSON.stringify(data));
+    await paseo.agents.ref(agentId).timeline.append({ type: "plugin", id, kind: "generative-ui", version: 1, data: jsonData });
     if (persist) await saveRow(agentId, { id, data });
   }
   const bridge = createServer(async (request, response) => {
