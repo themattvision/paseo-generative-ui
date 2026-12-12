@@ -16,6 +16,8 @@ const generativeUiShape = z.object({
   audioSources: z.record(z.string(), z.string()).optional(),
   /** Added by the bridge so UI events can name their timeline row. */
   rowId: z.string().min(1).optional(),
+  /** Copia uscita a metà turno e rimessa sotto la risposta finale con un altro id: questa non si disegna più. */
+  spostato: z.boolean().optional(),
   spec: specNodeSchema.optional(),
   // Il tetto vero sul testo (senza immagini) lo applica il bridge; qui c'è solo il margine per i data URI.
   openui: z.string().max(maxOpenUiChars + maxEmbeddedImagesBytes * 2).optional(),

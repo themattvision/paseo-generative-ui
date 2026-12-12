@@ -25,14 +25,14 @@ export type GenerativeUiRendererProps = PluginTimelineItemProps<GenerativeUiData
 export function GenerativeUiItem({ item, theme, layout, agentId }: GenerativeUiRendererProps) {
   // Finale può disegnare questo blocco dentro il box della risposta: qui la riga si ritira.
   const claimed = useClaimedByFinale(item.data.rowId);
-  if (claimed) return null;
+  if (claimed || item.data.spostato) return null;
   return <GenerativeUiContent data={item.data} theme={theme} layout={layout} agentId={agentId} />;
 }
 
 /** Stesso blocco, senza involucro, dentro il box della risposta di Finale (vedi client/finale-bridge.ts). */
 export function EmbeddedGenerativeUi({ data, theme, layout, agentId }: EmbeddedProps) {
   const parsed = generativeUiClientSchema.safeParse(data);
-  if (!parsed.success) return null;
+  if (!parsed.success || parsed.data.spostato) return null;
   return <GenerativeUiContent data={parsed.data} theme={theme} layout={layout} agentId={agentId} embedded />;
 }
 

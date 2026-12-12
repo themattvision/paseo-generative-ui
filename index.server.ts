@@ -131,9 +131,43 @@ export default function contribute(server: PluginServerContext) {
     clearTimeout(watcher.timer);
     watcher.stop();
   }
+  // Blocchi usciti prima della fine del turno. Se dopo l'agente scrive ancora, a fine turno l'app piega tutto ciò che
+  // sta sopra la risposta finale, blocco compreso (12 dicembre 2026, chat Smanettavvento: blocco dentro «Ran 1 command»).
+  // Allora a fine turno la copia di mezzo si nasconde (`spostato`) e il blocco si rimette sotto la risposta finale.
+  const earlyRows = new Map<string, { rows: Map<string, ReturnType<typeof generativeUiSchema.parse>>; textAfter: boolean; stop: () => void }>();
   function flushEarly(agentId: string) {
     stopWatching(agentId);
-    flushPending(agentId).catch((error) => console.error("Generative UI: early flush failed:", error));
+    const queue = new Map(pendingRows.get(agentId) ?? []);
+    flushPending(agentId)
+      .then(() => {
+        const early = earlyRows.get(agentId) ?? { rows: new Map(), textAfter: false, stop: () => {} };
+        for (const [rowId, data] of queue) early.rows.set(rowId, data);
+        early.textAfter = false; // conta solo il testo scritto DOPO l'ultimo blocco uscito
+        if (!earlyRows.has(agentId) && paseo) {
+          try {
+            early.stop = paseo.agents.ref(agentId).timeline.subscribe((event) => {
+              if ("event" in event && event.event.type === "timeline" && event.event.item.type === "assistant_message") early.textAfter = true;
+            });
+          } catch {
+            // senza ascolto si sposta comunque a fine turno: meglio un blocco in fondo che uno piegato
+            early.textAfter = true;
+          }
+        }
+        earlyRows.set(agentId, early);
+      })
+      .catch((error) => console.error("Generative UI: early flush failed:", error));
+  }
+  async function moveEarlyRows(agentId: string) {
+    const early = earlyRows.get(agentId);
+    if (!early) return;
+    earlyRows.delete(agentId);
+    early.stop();
+    if (!early.textAfter) return;
+    for (const [rowId, data] of early.rows) {
+      const finalId = `${rowId}-fine`;
+      await append(agentId, rowId, { ...data, spostato: true }, true);
+      await append(agentId, finalId, { ...data, rowId: finalId }, true);
+    }
   }
   function watchForText(agentId: string) {
     if (watchers.has(agentId)) return;
@@ -317,6 +351,8 @@ export default function contribute(server: PluginServerContext) {
   });
   const removeArchiveHook = server.on("agent.archived", ({ agent }) => {
     stopWatching(agent.id);
+    earlyRows.get(agent.id)?.stop();
+    earlyRows.delete(agent.id);
     pendingRows.delete(agent.id);
     void removeRows(agent.id);
     for (const [agentToken, agentId] of agentTokens) if (agentId === agent.id) agentTokens.delete(agentToken);
@@ -326,6 +362,7 @@ export default function contribute(server: PluginServerContext) {
     paseo = context.paseo;
     stopWatching(agent.id);
     await flushPending(agent.id);
+    await moveEarlyRows(agent.id);
     if (!replayed.has(agent.id)) replayLater(agent.id, 0);
   });
   // Il client del daemon arriva solo con gli eventi: dopo un reload serve il primo evento di una chat qualsiasi.
@@ -335,6 +372,7 @@ export default function contribute(server: PluginServerContext) {
   });
   return () => {
     for (const agentId of [...watchers.keys()]) stopWatching(agentId);
+    for (const early of earlyRows.values()) early.stop();
     removeTurnStartHook();
     removeTurnEndHook();
     removeHook();
