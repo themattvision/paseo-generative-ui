@@ -44,8 +44,16 @@ const Card: Renderer = ({ props, renderNode }) => {
   const context = useUi();
   const soft = props.variant === "soft";
   return (
-    // Nessun bordo: la card è un riempimento morbido (soft più marcato), come nel riferimento open-intelligent-ui.
-    <Squircle radius={20} style={{ backgroundColor: soft ? context.theme.colors.surface2 : context.theme.colors.surface1 }}>
+    // Nessun bordo di default: la card è un riempimento morbido (soft più marcato), come nel riferimento open-intelligent-ui.
+    // Solo `variant: "outline"` disegna un bordo sottile (richiesta di Matteo del 20 dicembre 2026, scheda contatto); lo Squircle
+    // lo disegna come strato fratello, mai dentro il ritaglio, quindi non viene tagliato agli angoli.
+    <Squircle
+      radius={20}
+      style={{
+        backgroundColor: soft ? context.theme.colors.surface2 : context.theme.colors.surface1,
+        ...(props.variant === "outline" ? { borderWidth: 1, borderColor: context.theme.colors.border } : null),
+      }}
+    >
       <View style={{ padding: gapOf(props.padding, context.compact ? space[12] : space[16]), gap: gapOf(props.gap, space[8]) }}>
         {renderNode(props.children)}
       </View>
