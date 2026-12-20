@@ -83,7 +83,7 @@ export const openUiComponentDefs: { name: string; description: string; props: z.
   },
   {
     name: "Button",
-    description: "Button. The action can be @ToAssistant, @OpenUrl, @Set, @Reset or @CopyToClipboard.",
+    description: "Button. The action can be @ToAssistant, @OpenUrl, @Set or @Reset. To copy text use CopyButton, there is no copy action.",
     props: z.object({
       label: z.string(),
       action: z.any().optional(),
@@ -92,6 +92,17 @@ export const openUiComponentDefs: { name: string; description: string; props: z.
       size: z.enum(["sm", "md", "lg"]).optional(),
       icon: z.string().optional(),
       disabled: z.boolean().optional(),
+      block: z.boolean().optional(),
+    }),
+  },
+  {
+    name: "CopyButton",
+    description: "Button that copies text to the clipboard with one tap and sends nothing to the agent. ALWAYS use it for verification codes, 2FA codes, reset codes and any string the user must paste elsewhere, together with the code visible in a Code block. text is the exact string to copy.",
+    props: z.object({
+      label: z.string(),
+      text: z.string(),
+      variant: z.enum(["solid", "outline", "soft", "ghost"]).optional(),
+      icon: z.string().optional(),
       block: z.boolean().optional(),
     }),
   },

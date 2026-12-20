@@ -12,7 +12,7 @@ import { instagramRenderers } from "./instagram.js";
 import { controlRenderers } from "./controls.js";
 import { lucideName, mediaRenderers } from "./media.js";
 import { contactRenderers } from "./contact.js";
-import { Icon as PaseoIcon, Markdown, useToast } from "@getpaseo/plugin/client/ui";
+import { Icon as PaseoIcon, Markdown, copyText, useToast } from "@getpaseo/plugin/client/ui";
 import { openAgentChat } from "../agent-nav.js";
 import { Audio } from "./audio.js";
 import { useFinaleGlass } from "../finale-glass.js";
@@ -202,6 +202,17 @@ const AgentLink: Renderer = ({ props }) => {
   );
 };
 
+// Copia il testo negli appunti del dispositivo (SDK Paseo `copyText`), senza messaggi all'agente. Nessuna azione @ nella libreria OpenUI lo fa.
+const CopyButton: Renderer = ({ props }) => {
+  const toast = useToast();
+  return (
+    <ButtonView
+      label={props.label} variant={props.variant ?? "solid"} icon={props.icon ?? "copy"} block={props.block}
+      onPress={() => { copyText(String(props.text ?? "")).then(() => toast.show("Copied", { variant: "success" })).catch(() => toast.show("Could not copy", { variant: "error" })); }}
+    />
+  );
+};
+
 const Table: Renderer = ({ props }) => {
   const context = useUi();
   const columns: string[] = props.columns ?? [];
@@ -265,7 +276,7 @@ const Chart: Renderer = ({ props }) => {
 };
 
 const renderers: Record<string, Renderer> = {
-  Col, Row, Card, Title, Text: Text_, Caption, Badge, Button, AgentLink, Table, Chart, Audio, Feedback, ...visualRenderers, ...contentRenderers, ...collapsibleRenderers, ...instagramRenderers, ...controlRenderers, ...mediaRenderers, ...contactRenderers,
+  Col, Row, Card, Title, Text: Text_, Caption, Badge, Button, CopyButton, AgentLink, Table, Chart, Audio, Feedback, ...visualRenderers, ...contentRenderers, ...collapsibleRenderers, ...instagramRenderers, ...controlRenderers, ...mediaRenderers, ...contactRenderers,
 };
 
 export const openUiLibrary = createLibrary({
