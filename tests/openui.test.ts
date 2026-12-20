@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { embeddedImagePattern, generativeUiSchema } from "../shared/generative-ui.js";
 import { checkOpenUi, maxOpenUiChars } from "../shared/openui-signatures.js";
-import { embedLocalImages, localImagePaths } from "../server/local-images.js";
+import { embedLocalImages, loadLocalImage, localImagePaths } from "../server/local-images.js";
 import { isVideoPath, localVideoPaths } from "../shared/video.js";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { splitInlineOpenUi } from "../shared/inline-openui.js";
@@ -124,6 +125,24 @@ try {
   );
 } finally {
   rmSync(localDir, { recursive: true, force: true });
+}
+
+// GIF e video come immagini animate (21 dicembre 2026): una GIF pesante resta GIF, un mp4 diventa una GIF sotto il tetto.
+const ffmpegForTest = existsSync("/opt/homebrew/bin/ffmpeg") ? "/opt/homebrew/bin/ffmpeg" : "ffmpeg";
+const animDir = mkdtempSync(join(tmpdir(), "genui-anim-"));
+try {
+  const clip = join(animDir, "clip.mp4");
+  const big = join(animDir, "big.gif");
+  execFileSync(ffmpegForTest, ["-y", "-v", "error", "-f", "lavfi", "-i", "testsrc2=size=640x480:rate=15:duration=3", "-pix_fmt", "yuv420p", clip]);
+  execFileSync(ffmpegForTest, ["-y", "-v", "error", "-i", clip, big]);
+  const limitBytes = 170 * 1024;
+  for (const file of [clip, big]) {
+    const uri = loadLocalImage(file, limitBytes);
+    assert.match(uri, /^data:image\/gif;base64,/, `${file} deve restare animata (GIF)`);
+    assert.ok(uri.length * 0.75 <= limitBytes * 1.01, `${file} deve stare sotto il tetto`);
+  }
+} finally {
+  rmSync(animDir, { recursive: true, force: true });
 }
 
 console.log("openui tests passed");

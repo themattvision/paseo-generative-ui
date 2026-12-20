@@ -46,6 +46,10 @@ Su Paseo desktop e web, usa `root = Col([Audio("/percorso/assoluto/registrazione
 
 Il plugin riproduce i piccoli WAV PCM come sono. Con FFmpeg converte gli altri formati leggibili, come MP3, M4A, AAC, FLAC, OGG e Opus. Per registrazioni lunghe riproduce i primi due minuti e lo indica accanto al player. Il file viene letto al momento dell’ascolto. Su iOS e Android l’app invita ad aprire la stessa chat su desktop.
 
+## GIF e brevi video con Image
+
+`Image("/percorso/demo.gif")` e `Image("/percorso/demo.mp4")` funzionano su ogni dispositivo, telefono compreso: il plugin le trasforma in una GIF animata leggera (primi 6 secondi, senza audio, sotto 170 KiB). Per dimostrazioni di pochi secondi usa questo; per un video intero con audio usa InstagramPost o un link Scambio.
+
 ## Video nelle slide di un carosello Instagram
 
 `InstagramPost` accetta anche video nello stesso elenco `images`: `InstagramPost(["/percorso/01.png", "/percorso/02.mp4", "/percorso/03.mp4", "/percorso/07.png"], "themattvision")`. Il percorso è assoluto, sul computer che esegue il daemon, con estensione mp4, mov, m4v o webm (un URL https a un video vale solo su desktop e web). Si mescolano liberamente con le immagini, nell'ordine delle slide.
