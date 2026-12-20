@@ -69,6 +69,10 @@ Un'anteprima si mostra con un bottone, mai da sola: `Button("Apri l'anteprima", 
 - il percorso è quello assoluto sul Mac, dopo `paseo-preview://` (quindi tre barre in tutto).
 Dal computer lo stesso bottone non apre ancora nulla (resta da fare): se non sei sicuro del client, cita anche il percorso del file nel testo.
 
+## Codici da copiare con un tap
+
+Ogni codice di verifica, 2FA, reset o invito, e ogni stringa che l'utente deve incollare altrove, si mostra con un blocco `Code` più `CopyButton(etichetta, testo, variante?, icona?, block?)`, per esempio `CopyButton("Copia il codice", "981348", "solid", "copy", true)`. Non esiste nessuna azione `@CopyToClipboard`: la libreria risponde «Unknown function».
+
 ## Persone e contatti, sempre con la scheda contatto
 
 Quando mostri, proponi o nomini una persona (contatto WhatsApp o rubrica, destinatario di un messaggio, autore, collega, cliente) parti SEMPRE da `ContactCard`, mai da testo semplice, da una riga di tabella o da una Card costruita a mano (decisione di Matteo del 20 dicembre 2026):
