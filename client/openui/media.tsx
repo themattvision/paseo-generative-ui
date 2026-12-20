@@ -131,7 +131,7 @@ function usePhotos(query: string, fallback: string | undefined, enabled: boolean
   return state.stamp === stamp ? state : { stamp, photos: [], done: false };
 }
 
-function PhotoBlock({ src, query, fallback, props }: { src?: string; query: string; fallback?: string; props: Record<string, any> }) {
+export function PhotoBlock({ src, query, fallback, props }: { src?: string; query: string; fallback?: string; props: Record<string, any> }) {
   const { theme } = useUi();
   const [failed, setFailed] = useState<string[]>([]);
   // Percorso di un file del Mac: lo carica il plugin con l'RPC images.load (local-image.tsx), niente ricerca su Wikipedia.

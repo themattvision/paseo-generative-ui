@@ -11,6 +11,7 @@ import { collapsibleRenderers } from "./collapsible.js";
 import { instagramRenderers } from "./instagram.js";
 import { controlRenderers } from "./controls.js";
 import { lucideName, mediaRenderers } from "./media.js";
+import { contactRenderers } from "./contact.js";
 import { Icon as PaseoIcon, Markdown, useToast } from "@getpaseo/plugin/client/ui";
 import { openAgentChat } from "../agent-nav.js";
 import { Audio } from "./audio.js";
@@ -264,7 +265,7 @@ const Chart: Renderer = ({ props }) => {
 };
 
 const renderers: Record<string, Renderer> = {
-  Col, Row, Card, Title, Text: Text_, Caption, Badge, Button, AgentLink, Table, Chart, Audio, Feedback, ...visualRenderers, ...contentRenderers, ...collapsibleRenderers, ...instagramRenderers, ...controlRenderers, ...mediaRenderers,
+  Col, Row, Card, Title, Text: Text_, Caption, Badge, Button, AgentLink, Table, Chart, Audio, Feedback, ...visualRenderers, ...contentRenderers, ...collapsibleRenderers, ...instagramRenderers, ...controlRenderers, ...mediaRenderers, ...contactRenderers,
 };
 
 export const openUiLibrary = createLibrary({

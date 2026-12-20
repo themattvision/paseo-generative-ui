@@ -235,6 +235,18 @@ export const openUiComponentDefs: { name: string; description: string; props: z.
     }),
   },
   {
+    name: "ContactCard",
+    description: "Compact horizontal contact card with a bordered rectangle: square photo on the left, then name, phone number, an optional status badge and an optional detail line right next to it. Built to be readable on phone and desktop: the name shrinks and wraps by itself when it is long, the card never grows wider than about 460 px. photo is an absolute file path on the computer running the daemon (embedded by the plugin, for example a WhatsApp profile picture saved by get_profile_picture) or an image URL; leave it out to show the initial. Put the action buttons OUTSIDE the card, below it, for example Grid([Button, Button], 2, 0, 8). Use it whenever you show a person or a contact, above all when you ask which recipient to use.",
+    props: z.object({
+      name: z.string(),
+      phone: z.string().optional(),
+      photo: z.string().optional(),
+      status: z.string().optional(),
+      detail: z.string().optional(),
+      statusColor: z.enum(["neutral", "info", "success", "warning", "danger", "purple", "pink"]).optional(),
+    }),
+  },
+  {
     name: "SearchImage",
     description: "Photo found automatically on Wikipedia and Commons for a search. query: 2-4 precise words, for example the exact name of a place, monument, dish or product. fallback: 1-2 generic words about the kind of thing (for example pastries, tiramisu, cathedral) used when the exact photo does not exist, as often happens for small places. If nothing is found it shows a placeholder.",
     props: z.object({
