@@ -29,6 +29,8 @@ const ContactCard: Renderer = ({ props }) => {
   const { theme } = useUi();
   const name = String(props.name ?? "").trim();
   const photo = typeof props.photo === "string" && props.photo.trim() ? props.photo.trim() : undefined;
+  // Foto cercata su Wikipedia e Commons: SOLO per personaggi pubblici noti (photoSearch = nome e cognome), mai per contatti privati.
+  const photoSearch = !photo && typeof props.photoSearch === "string" && props.photoSearch.trim() ? props.photoSearch.trim() : undefined;
   const fontSize = nameFontSize(name);
   const tone = (theme.colors as Record<string, string>)[toneColor[props.statusColor ?? "success"] ?? "statusSuccess"];
   return (
@@ -36,8 +38,8 @@ const ContactCard: Renderer = ({ props }) => {
       <Squircle radius={20} style={{ backgroundColor: theme.colors.surface1, borderWidth: 2, borderColor: theme.colors.foregroundMuted }}>
         <View style={{ flexDirection: "row", alignItems: "center", padding: space[8], gap: space[12] }}>
           <View style={{ width: PHOTO_SIZE, flexShrink: 0 }}>
-            {photo ? (
-              <PhotoBlock src={photo} query={name} props={{ aspectRatio: 1, radius: 14 }} />
+            {photo || photoSearch ? (
+              <PhotoBlock src={photo} query={photoSearch ?? name} fallback="portrait" props={{ aspectRatio: 1, radius: 14 }} />
             ) : (
               <Squircle radius={14} style={{ backgroundColor: theme.colors.surface2 }}>
                 <View style={{ width: "100%", aspectRatio: 1, alignItems: "center", justifyContent: "center" }}>
@@ -57,7 +59,7 @@ const ContactCard: Renderer = ({ props }) => {
                 <Text numberOfLines={1} style={{ color: theme.colors.foreground, fontSize: 12, fontWeight: "500" }}>{String(props.status)}</Text>
               </View>
             ) : null}
-            {props.detail ? <Text numberOfLines={2} style={{ color: theme.colors.foregroundMuted, fontSize: 12, lineHeight: 17 }}>{String(props.detail)}</Text> : null}
+            {props.detail ? <Text numberOfLines={3}style={{ color: theme.colors.foregroundMuted, fontSize: 12, lineHeight: 17 }}>{String(props.detail)}</Text> : null}
           </View>
         </View>
       </Squircle>
