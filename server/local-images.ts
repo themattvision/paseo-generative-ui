@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { extname, join } from "node:path";
 
 // IMMAGINI LOCALI (16 novembre 2026): il telefono non legge i file del Mac, quindi un Image("file:///...") o con
@@ -28,7 +28,10 @@ export function normalizeImagePath(rawPath: string): string {
 // le GIF: quindi una GIF troppo pesante si rimpicciolisce RESTANDO GIF (ffmpeg, palette a 64 colori, scala di
 // larghezze e fotogrammi al secondo) e un video diventa un breve ciclo animato (primi 6 secondi, muto).
 // shortcut: i video lunghi si tagliano ai primi 6 secondi, per vederli interi servono InstagramPost o un file Scambio.
-const ffmpegBin = process.env.GENERATIVE_UI_FFMPEG ?? (existsSync("/opt/homebrew/bin/ffmpeg") ? "/opt/homebrew/bin/ffmpeg" : "ffmpeg");
+// Homebrew sta in /opt/homebrew su un Mac normale e in ~/homebrew sul Mac mini (senza sudo); il daemon non ha sempre il PATH di Matteo.
+const ffmpegBin = process.env.GENERATIVE_UI_FFMPEG
+  ?? [ "/opt/homebrew/bin/ffmpeg", join(homedir(), "homebrew/bin/ffmpeg"), "/usr/local/bin/ffmpeg" ].find((candidate) => existsSync(candidate))
+  ?? "ffmpeg";
 const animatedSteps: Array<[number, number]> = [[360, 12], [300, 10], [240, 10], [200, 8], [160, 8], [120, 6]];
 const videoExtensions = new Set(["mp4", "mov", "m4v", "webm"]);
 

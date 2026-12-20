@@ -5,7 +5,7 @@ import { embedLocalImages, loadLocalImage, localImagePaths } from "../server/loc
 import { isVideoPath, localVideoPaths } from "../shared/video.js";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { splitInlineOpenUi } from "../shared/inline-openui.js";
 
@@ -128,7 +128,7 @@ try {
 }
 
 // GIF e video come immagini animate (21 dicembre 2026): una GIF pesante resta GIF, un mp4 diventa una GIF sotto il tetto.
-const ffmpegForTest = existsSync("/opt/homebrew/bin/ffmpeg") ? "/opt/homebrew/bin/ffmpeg" : "ffmpeg";
+const ffmpegForTest = ["/opt/homebrew/bin/ffmpeg", join(homedir(), "homebrew/bin/ffmpeg")].find((candidate) => existsSync(candidate)) ?? "ffmpeg";
 const animDir = mkdtempSync(join(tmpdir(), "genui-anim-"));
 try {
   const clip = join(animDir, "clip.mp4");
