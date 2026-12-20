@@ -20,8 +20,14 @@ const Grid: Renderer = ({ props, renderNode }) => {
   const { compact } = useUi();
   const gap: number = props.gap ?? space[16];
   const columns = Math.max(1, Math.min(4, Number(props.columns) || 2));
-  const shownColumns = compact ? Math.min(columns, 2) : columns;
-  const items: unknown[] = Array.isArray(props.children) ? props.children : [];
+  const rawItems: unknown[] = Array.isArray(props.children) ? props.children : [];
+  // Pulsanti in una Grid: riempiono la cella (block) e, sul telefono, se un'etichetta è lunga stanno uno sotto l'altro
+  // (SINTOMO, 20 dicembre 2026: «Prova l'app in locale» tagliato e sovrapposto al pulsante accanto).
+  const buttonTypes = ["Button", "CopyButton", "AgentLink"];
+  const isButton = (child: unknown): child is { typeName: string; props: Record<string, unknown> } => typeof child === "object" && child !== null && buttonTypes.includes((child as { typeName?: string }).typeName ?? "");
+  const items = rawItems.map((child) => (isButton(child) ? { ...child, props: { ...child.props, block: true } } : child));
+  const longButton = rawItems.some((child) => isButton(child) && String(child.props.label ?? "").length > 14);
+  const shownColumns = compact ? (longButton ? 1 : Math.min(columns, 2)) : columns;
   // Il margine negativo compensa il padding delle celle, così il gap non sposta la griglia.
   const cell: ViewStyle = props.minChildWidth
     ? { flexGrow: 1, flexBasis: props.minChildWidth, minWidth: props.minChildWidth }
