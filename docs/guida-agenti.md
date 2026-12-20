@@ -83,6 +83,28 @@ Quando mostri, proponi o nomini una persona (contatto WhatsApp o rubrica, destin
 - I pulsanti stanno FUORI e sotto la scheda: `Grid([Button, Button], 2, 0, 8)` con «Sì, è <nome>» (solid) e «Altro contatto» (soft).
 - Se non sei sicuro di chi sia la persona, una scheda per ogni candidato con la sua coppia di pulsanti, e aspetta la scelta prima di agire. Prima di scrivere a una terza persona mostra sempre la scheda e aspetta il clic.
 
+## Più voci = schema, mai paragrafi (regola di Matteo del 21 dicembre 2026)
+
+SINTOMO: alla domanda «quanto regala ogni servizio?» la risposta era un blocco di sei frasi lunghe, una per servizio, più un paragrafo finale; Matteo: «devi essere schematico e semplice, non pappardelle di testo, poi in ognuno magari c'è il pulsante leggi altro». Vale per OGNI risposta con più voci (servizi, opzioni, limiti, file, passi, risultati, candidati), non solo per i numeri.
+
+Come si costruisce:
+- in cima UNA riga di `Text` con il verdetto (al massimo 12 parole);
+- una riga per voce, `Row([Icon("check"), Title("AssemblyAI", "sm"), Spacer(), Badge("185 ore", "success")])`, più al massimo una `Caption` di circa 8 parole;
+- subito sotto la riga, il SUO `Collapsible("Leggi altro", "Chiudi", [dettagli])` con condizioni, trappole, fonti e il perché: ogni voce ha il suo piccolo pulsante;
+- fuori da un `Collapsible` nessun `Text` oltre circa 120 caratteri o due righe corte: se stai per scriverne di più, fai righe o spostalo in un `Collapsible`;
+- la riga finale in chat dice solo che il blocco è sotto, non lo ripete.
+
+Esempio (limiti di sei servizi, 21 dicembre 2026):
+
+~~~markdown
+root = Col([verdetto, r1, d1, r2, d2])
+verdetto = Text("Speechmatics è cambiato, gli altri confermati.")
+r1 = Row([Icon("clock", 18), Title("Speechmatics", "sm"), Spacer(), Badge("50 ore al mese", "warning")])
+d1 = Collapsible("Leggi altro", "Chiudi", [Text("Piano gratis che si rinnova ogni mese. Altre fonti dicono 40 o 8 ore, da ricontrollare sul sito.")])
+r2 = Row([Icon("clock", 18), Title("Groq", "sm"), Spacer(), Badge("8 ore al giorno", "success")])
+d2 = Collapsible("Leggi altro", "Chiudi", [Text("Massimo 2 ore all'ora, 25 MB per file, 20 richieste al minuto.")])
+~~~
+
 ## Regole di aspetto
 
 Il plugin applica da solo squircle, colori e spaziature di Matteo. Tu limiti il contenuto:
