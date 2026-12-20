@@ -51,7 +51,7 @@ const Card: Renderer = ({ props, renderNode }) => {
       radius={20}
       style={{
         backgroundColor: soft ? context.theme.colors.surface2 : context.theme.colors.surface1,
-        ...(props.variant === "outline" ? { borderWidth: 1, borderColor: context.theme.colors.border } : null),
+        ...(props.variant === "outline" ? { borderWidth: 2, borderColor: context.theme.colors.foregroundMuted } : null),
       }}
     >
       <View style={{ padding: gapOf(props.padding, context.compact ? space[12] : space[16]), gap: gapOf(props.gap, space[8]) }}>
