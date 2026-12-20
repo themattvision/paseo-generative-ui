@@ -1,8 +1,11 @@
-import { OPENUI_PROMPT } from "../shared/openui-prompt.generated.js";
+import { OPENUI_COMPACT, OPENUI_PROMPT } from "../shared/openui-prompt.generated.js";
 
 // Il programma MCP gira come script inline (node --eval) e non può importare moduli: la descrizione
 // con il prompt OpenUI viene costruita qui, nel modulo server, e inserita come stringa JSON.
-const showUiDescription = `Adds or updates an interface block in the chat timeline.\n\n${OPENUI_PROMPT}`;
+// TRAPPOLA (20 dicembre 2026): l'host taglia la descrizione a circa 2000 caratteri, quindi qui va la versione CORTA
+// (OPENUI_COMPACT, sotto 1950); il prompt completo (18 mila caratteri) si legge con lo strumento ui_reference.
+const showUiDescription = OPENUI_COMPACT;
+const uiReferenceText = OPENUI_PROMPT;
 
 export const mcpProgram = String.raw`
 const maxBytes = 64 * 1024;
@@ -25,6 +28,12 @@ const tool = {
     additionalProperties: false,
   },
 };
+const referenceTool = {
+  name: "ui_reference",
+  description: "Returns the full OpenUI Lang reference of show_ui: every component signature and all the rules (people and contacts with ContactCard, photos, buttons, lists, charts). Call it once before writing a block with components you do not know exactly.",
+  inputSchema: { type: "object", properties: {}, required: [], additionalProperties: false },
+};
+const referenceText = ${JSON.stringify(uiReferenceText)};
 const failure = (message) => ({ content: [{ type: "text", text: message }], isError: true });
 // Le immagini locali (Image("/percorso") o file://) NON si incorporano qui: lo fa il bridge (server/local-images.ts),
 // così vale anche per le chat già aperte, che hanno ancora il programma MCP vecchio.
@@ -73,11 +82,14 @@ async function handle(line) {
     return;
   }
   if (request.method === "tools/list") {
-    send({ jsonrpc: "2.0", id: request.id, result: { tools: [tool] } });
+    send({ jsonrpc: "2.0", id: request.id, result: { tools: [tool, referenceTool] } });
     return;
   }
   if (request.method === "tools/call") {
-    const result = request.params?.name === "show_ui" ? await callTool(request.params.arguments) : failure("Strumento sconosciuto.");
+    const name = request.params?.name;
+    const result = name === "show_ui" ? await callTool(request.params.arguments)
+      : name === "ui_reference" ? { content: [{ type: "text", text: referenceText }] }
+      : failure("Strumento sconosciuto.");
     send({ jsonrpc: "2.0", id: request.id, result });
   }
 }
