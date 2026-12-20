@@ -69,6 +69,15 @@ Un'anteprima si mostra con un bottone, mai da sola: `Button("Apri l'anteprima", 
 - il percorso è quello assoluto sul Mac, dopo `paseo-preview://` (quindi tre barre in tutto).
 Dal computer lo stesso bottone non apre ancora nulla (resta da fare): se non sei sicuro del client, cita anche il percorso del file nel testo.
 
+## Persone e contatti, sempre con la scheda contatto
+
+Quando mostri, proponi o nomini una persona (contatto WhatsApp o rubrica, destinatario di un messaggio, autore, collega, cliente) parti SEMPRE da `ContactCard`, mai da testo semplice, da una riga di tabella o da una Card costruita a mano (decisione di Matteo del 20 dicembre 2026):
+- `ContactCard(name, phone, photo, status, detail, statusColor)`: rettangolo orizzontale con bordo, foto quadrata a sinistra, testi subito accanto, nome che si rimpicciolisce da solo se è lungo.
+- `photo` è il percorso di un file immagine sul computer: per un contatto WhatsApp chiama il tool MCP `get_profile_picture(jid)` e passa il percorso salvato (se la persona non ha foto, ometti `photo` e compare l'iniziale).
+- NON mostrare etichette di stato come «Chat già avviata» (Matteo: come informazione non serve): lascia `status` vuoto. `detail` è una riga sola, `Ultimo messaggio, 20 dic, tuo` (l'ultimo messaggio l'ha scritto Matteo) oppure `Ultimo messaggio, 18 dic, suo` (l'ha scritto l'altra persona); se non c'è storico, ometti `detail`.
+- I pulsanti stanno FUORI e sotto la scheda: `Grid([Button, Button], 2, 0, 8)` con «Sì, è <nome>» (solid) e «Altro contatto» (soft).
+- Se non sei sicuro di chi sia la persona, una scheda per ogni candidato con la sua coppia di pulsanti, e aspetta la scelta prima di agire. Prima di scrivere a una terza persona mostra sempre la scheda e aspetta il clic.
+
 ## Regole di aspetto
 
 Il plugin applica da solo squircle, colori e spaziature di Matteo. Tu limiti il contenuto:
