@@ -287,10 +287,11 @@ export const openUiComponentDefs: { name: string; description: string; props: z.
   },
   {
     name: "Icon",
-    description: "Lucide icon by name in kebab-case (map-pin, star, clock, coffee, croissant, phone, globe, shopping-bag, heart, calendar). Use it next to a text, in a Row.",
+    description: "Bold icon by Lucide name in kebab-case (map-pin, star, clock, coffee, phone, globe, heart, calendar), drawn in a full color. color: blue, green, orange, red, purple, pink, teal, yellow or info, success, warning, danger; omit it for an automatic color per icon. Use it next to a text, in a Row.",
     props: z.object({
       name: z.string(),
       size: z.number().optional(),
+      color: z.string().optional(),
     }),
   },
   {

@@ -13,10 +13,28 @@ import { lucideName } from "./icon-name.js";
 // Foto da URL http(s) oppure immagine incorporata dal server (data URI, per i file locali del Mac).
 const isHttpUrl = (value: string) => /^(https?:\/\/|data:image\/)/i.test(value);
 
+// Colori pieni delle icone (21 dicembre 2026, Matteo: «non grigette, un colore pieno»). SINTOMO di prima: tutte grigio muted.
+// Senza color l'icona prende un colore fisso dal suo nome, così la stessa icona ha sempre lo stesso colore e un elenco è vario.
+// Il giallo di Matteo resta fuori dal giro automatico: è un accento da un punto solo, si usa solo con color "yellow".
+export const iconPalette: Record<string, string> = {
+  blue: "#3B82F6", green: "#22C55E", orange: "#F97316", red: "#EF4444", purple: "#A855F7", pink: "#EC4899", teal: "#14B8A6", yellow: "#FFFB00",
+};
+const autoColors = ["blue", "green", "orange", "purple", "pink", "teal", "red"];
+const toneAlias: Record<string, string> = { info: "blue", success: "green", warning: "orange", danger: "red" };
+export function iconColor(name: string, color?: unknown): string {
+  const wanted = String(color ?? "").trim();
+  if (/^#[0-9a-f]{6}$/i.test(wanted)) return wanted;
+  const key = toneAlias[wanted] ?? wanted;
+  if (iconPalette[key]) return iconPalette[key];
+  let hash = 0;
+  for (const char of name) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return iconPalette[autoColors[hash % autoColors.length]];
+}
+
 const Icon: Renderer = ({ props }) => {
-  const { theme } = useUi();
   const size = typeof props.size === "number" ? props.size : 20;
-  return <PaseoIcon name={lucideName(String(props.name ?? "circle"))} size={size} color={theme.colors.foregroundMuted} />;
+  const name = String(props.name ?? "circle");
+  return <PaseoIcon name={lucideName(name)} size={size} color={iconColor(name, props.color)} />;
 };
 
 type Photo = string;
