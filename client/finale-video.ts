@@ -18,3 +18,45 @@ export function getFinaleVideo(): FinaleVideo | null {
   const bridge = (globalThis as unknown as { __finaleVideo?: FinaleVideo }).__finaleVideo;
   return bridge?.version === 1 ? bridge : null;
 }
+
+/**
+ * Contratto version 2 (21 dicembre 2026), video completo a pezzi. `prepare` riceve i pezzi in base64 (readChunk),
+ * li scrive in un file della cache dell'app e ritorna il suo file:// uri. `Player` riproduce quel file con audio;
+ * `seekToMs` è un comando: per saltare si cambia `seekNonce`. Va aggiornato insieme al repo di Finale iPhone.
+ */
+export interface FinaleVideoStatus {
+  positionMs: number;
+  durationMs: number;
+  playing: boolean;
+  ended: boolean;
+  hasAudio: boolean;
+  loading: boolean;
+}
+
+export interface FinaleVideoV2 {
+  version: 2;
+  prepare(args: {
+    key: string;
+    size: number;
+    chunks: number;
+    readChunk: (index: number) => Promise<string>;
+    onProgress?: (done: number, total: number) => void;
+  }): Promise<string>;
+  Player(props: {
+    uri: string;
+    playing: boolean;
+    muted: boolean;
+    loop?: boolean;
+    contentFit?: "contain" | "cover";
+    seekToMs?: number | null;
+    seekNonce?: number;
+    onStatus?: (status: FinaleVideoStatus) => void;
+    style?: unknown;
+  }): ReactElement | null;
+}
+
+/** Il contratto v2 è il campo `v2` dello stesso oggetto `__finaleVideo`. Con Finale vecchio il campo manca e ritorna null. */
+export function getFinaleVideoV2(): FinaleVideoV2 | null {
+  const v2 = (globalThis as unknown as { __finaleVideo?: { v2?: FinaleVideoV2 } }).__finaleVideo?.v2;
+  return v2?.version === 2 ? v2 : null;
+}
