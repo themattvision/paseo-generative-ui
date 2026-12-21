@@ -84,7 +84,7 @@ const ItemRow: Renderer = ({ props, renderNode }) => {
   // le icone dopo il testo restano a destra.
   const icons = layout.trailing.filter((child) => (child as { typeName?: string })?.typeName !== "Badge");
   // Una voce con un Link diventa un riquadro toccabile (vedi link-tile.tsx).
-  if (layout.body.some((child) => (child as { typeName?: string })?.typeName === "Link")) return <LinkTile leading={layout.leading} body={layout.body} badges={badges} />;
+  if (layout.body.some((child) => (child as { typeName?: string })?.typeName === "Link")) return <LinkTile leading={layout.leading} body={layout.body} badges={badges} status={String((layout.trailing.find((child) => (child as { typeName?: string })?.typeName === "Badge") as { props?: Record<string, unknown> } | undefined)?.props?.color ?? "")} />;
   const [head, ...rest] = layout.body;
   return (
     <View style={{ width: "100%", flexDirection: "row", alignItems: "flex-start", gap: gapOf(props.gap, space[12]), paddingVertical: space[8] }}>

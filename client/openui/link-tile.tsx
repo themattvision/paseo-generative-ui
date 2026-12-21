@@ -10,14 +10,30 @@ import { space } from "../ds/tokens.js";
 import { openExternal } from "../web.js";
 import { useUi } from "./base.js";
 import { Icon as PaseoIcon } from "./bold-icon.js";
-import { iconColor } from "./media.js";
+import { iconColor, iconPalette } from "./media.js";
+
+// Alone di stato vicino al badge (21 dicembre 2026, Matteo: «un gradiente vicino al pulsante che mi fa capire ancora meglio
+// che è online»). Niente librerie di gradienti nel bundle: cerchi concentrici sempre più tenui fanno un gradiente radiale
+// morbido su ogni piattaforma. Solo per i badge con un colore di stato (success, warning, danger).
+const statusTone: Record<string, string> = { success: iconPalette.green, warning: iconPalette.orange, danger: iconPalette.red };
+function StatusGlow({ color, corner }: { color: string; corner: "bottom" | "top" }) {
+  const rings = [140, 112, 88, 66, 46, 28];
+  return (
+    <View pointerEvents="none" style={{ position: "absolute", left: 0, [corner]: 0, width: 0, height: 0 }}>
+      {rings.map((radius) => (
+        <View key={radius} style={{ position: "absolute", left: -radius + 40, [corner]: -radius + 24, width: radius * 2, height: radius * 2, borderRadius: radius, backgroundColor: color, opacity: 0.06 }} />
+      ))}
+    </View>
+  );
+}
 
 // Dentro una griglia il riquadro si dispone in verticale (icona e freccia in alto, testi sotto) e riempie l'altezza della riga.
 export const TileGridContext = createContext(false);
 
 type Node = { typeName?: string; props?: Record<string, unknown> };
 
-export function LinkTile({ leading, body, badges }: { leading: unknown[]; body: unknown[]; badges: React.ReactNode[] }) {
+export function LinkTile({ leading, body, badges, status }: { leading: unknown[]; body: unknown[]; badges: React.ReactNode[]; status?: string }) {
+  const glow = statusTone[String(status ?? "")];
   const { theme } = useUi();
   const nodes = body as Node[];
   const link = nodes.find((node) => node?.typeName === "Link");
@@ -35,7 +51,8 @@ export function LinkTile({ leading, body, badges }: { leading: unknown[]; body: 
     // Angoli continui (squircle nativo su iOS) con una View semplice: lo Squircle a clip non si allunga in altezza.
     return (
       <Pressable accessibilityRole="link" onPressIn={() => springTo(0.97)} onPressOut={() => springTo(1)} onPress={onPress} style={{ flex: 1 }}>
-        <Animated.View style={{ flex: 1, transform: [{ scale }], backgroundColor: theme.colors.surface1, borderRadius: 20, borderCurve: "continuous", padding: space[16], gap: space[12] }}>
+        <Animated.View style={{ flex: 1, transform: [{ scale }], backgroundColor: theme.colors.surface1, borderRadius: 20, borderCurve: "continuous", overflow: "hidden", padding: space[16], gap: space[12] }}>
+          {glow ? <StatusGlow color={glow} corner="bottom" /> : null}
           <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between" }}>
             <View style={{ width: 40, height: 40, borderRadius: 12, borderCurve: "continuous", alignItems: "center", justifyContent: "center", backgroundColor: `${tone}26` }}>
               <PaseoIcon name={iconName} size={22} color={tone} />
@@ -58,6 +75,7 @@ export function LinkTile({ leading, body, badges }: { leading: unknown[]; body: 
     <Pressable accessibilityRole="link" onPressIn={() => springTo(0.97)} onPressOut={() => springTo(1)} onPress={onPress} style={{ width: "100%" }}>
       <Animated.View style={{ transform: [{ scale }] }}>
         <Squircle radius={20} style={{ backgroundColor: theme.colors.surface1, padding: space[16] }}>
+          {glow ? <StatusGlow color={glow} corner="top" /> : null}
           <View style={{ flexDirection: "row", alignItems: "center", gap: space[12] }}>
             {icon ? (
               <Squircle radius={12} fill={false} style={{ width: 40, height: 40, alignItems: "center", justifyContent: "center", backgroundColor: `${tone}26` }}>
