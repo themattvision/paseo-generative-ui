@@ -69,9 +69,9 @@ const compact = [
   "Syntax: one statement per line, name = Component(positional args, no colon syntax); the text must contain root = Col([...]); every other name must be used by another line. In buttons use @ToAssistant(\"text\") to send the choice back.",
   `Components: ${openUiComponentDefs.map((def) => def.name).join(", ")}.`,
   "PEOPLE: whenever you show, propose or mention a person or a contact (recipient, WhatsApp contact, author, colleague, customer, famous person) start from ContactCard(name, phone, photo, status, detail, statusColor, photoSearch), never a hand-made Card with Image or SearchImage. photo = file path (WhatsApp picture: tool get_profile_picture); famous public figures: photoSearch = full name. No status badge. detail = \"Ultimo messaggio, 20 dic, tuo\" (the user wrote last) or \"Ultimo messaggio, 18 dic, suo\". Buttons go OUTSIDE below the card in Grid([Button, Button], 2, 0, 8) (\"Sì, è <nome>\", \"Altro contatto\"). If unsure who, one card per candidate and wait for the choice.",
-  "THIS DESCRIPTION IS CUT BY THE HOST: before writing a block with components you do not know exactly, call ui_reference once, it returns every component signature and all the rules.",
+  "THIS DESCRIPTION IS CUT BY THE HOST: for a component you do not know exactly, call ui_reference once: it returns every signature and rule.",
   "SCHEMATIC: several items = one Row([Icon, Title, Caption with the finding, Badge]) per item, no Spacer. Short info stays visible; Collapsible(\"Leggi altro\", \"Chiudi\", [...]) only for long details, never one per row.",
-  "Visible text in the user's language, no bold, no dashes as connectors.",
+  "Visible text in the user's language, no bold, no dashes as connectors; Highlight once per answer.",
 ].join("\n");
 if (compact.length > 1950) throw new Error(`The compact show_ui description is ${compact.length} characters, the limit is 1950.`);
 

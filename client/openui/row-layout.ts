@@ -59,3 +59,16 @@ export function mergeItemText(children: unknown, compact: boolean): unknown {
   }
   return out;
 }
+
+// Filetto fra due schede elemento (ItemCard) consecutive, così la lista si legge come elenco. Il nodo del filetto è una copia
+// della scheda seguente con un altro nome: il renderer di React lo riconosce come i nodi veri, senza costruirne uno a mano.
+export function insertItemDividers(children: unknown): unknown {
+  if (!Array.isArray(children)) return children;
+  const out: unknown[] = [];
+  children.forEach((node, index) => {
+    const previous = children[index - 1] as RowNode;
+    if (typeOf(previous) === "ItemCard" && typeOf(node as RowNode) === "ItemCard") out.push({ ...(node as object), typeName: "Divider", props: {} });
+    out.push(node);
+  });
+  return out;
+}

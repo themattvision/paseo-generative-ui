@@ -299,6 +299,49 @@ export const openUiComponentDefs: { name: string; description: string; props: z.
     props: z.object({ text: z.string(), url: z.string() }),
   },
   {
+    name: "ItemCard",
+    description: "Card of one item (app, product, service, competitor): square image on the left, then name, value, meta, badge and description. url makes the name a link. Consecutive ItemCards are separated by a thin line automatically.",
+    props: z.object({
+      name: z.string(),
+      value: z.string().optional(),
+      description: z.string().optional(),
+      image: z.string().optional(),
+      meta: z.string().optional(),
+      badge: z.string().optional(),
+      badgeColor: z.enum(["neutral", "info", "success", "warning", "danger", "purple", "pink"]).optional(),
+      url: z.string().optional(),
+    }),
+  },
+  {
+    name: "Source",
+    description: "Small rounded pill with the site favicon and a label (for example App Store), it opens url. Put it INSIDE a Text sentence: Text([\"sentence \", Source(...), \" rest\"]). more adds a +N counter.",
+    props: z.object({
+      label: z.string(),
+      url: z.string(),
+      more: z.number().optional(),
+    }),
+  },
+  {
+    name: "BarList",
+    description: "Ranked list of bars: one row per item with label and value, bars grow to the maximum. highlight marks the winner in green. format number, currency or percent; caption at the bottom.",
+    props: z.object({
+      items: z.array(z.object({ label: z.string(), value: z.number(), highlight: z.boolean().optional() })),
+      format: z.enum(["number", "currency", "percent"]).optional(),
+      currency: z.string().optional(),
+      caption: z.string().optional(),
+    }),
+  },
+  {
+    name: "Highlight",
+    description: "Tinted box for the key point (\"In breve\"): title with icon, then children in a list, for example Highlight(\"In breve\", [Text(\"...\")]). Use it AT MOST ONCE per answer, for the single most important point. tone success, info, warning or purple.",
+    props: z.object({
+      title: z.string(),
+      children: node,
+      icon: z.string().optional(),
+      tone: z.enum(["success", "info", "warning", "purple"]).optional(),
+    }),
+  },
+  {
     name: "Quote",
     description: "Quote with a side rule. cite gives the source.",
     props: z.object({ text: z.string(), cite: z.string().optional() }),

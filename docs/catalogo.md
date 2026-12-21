@@ -118,3 +118,11 @@ Il catalogo usa i token semantici del tema Paseo. Su iOS i contenitori usano `bo
 Ogni `button` e il submit di un `form` inviano all'agente un messaggio compatto: `[Azione UI] id=<azione> riga=<riga> titolo=<titolo> valori=<JSON>`. L'azione usa `once: true` per impostazione predefinita: dopo l'invio il controllo mostra `Inviato` e resta disabilitato. Con `once: false` può essere inviato di nuovo. Un aggiornamento della stessa riga dal bridge ricrea il controllo.
 
 `html` visualizza HTML o SVG statico isolato. Accetta `{ type: "html", html: "...", height?: 320 }`, con HTML fino a 48 KiB e altezza da 1 a 640, predefinita 320. Script, handler `on*`, URL `javascript:` e risorse remote vengono eliminati. Nel client web il contenuto è un `blob:` in `DocumentFrame`; nel client mobile viene mostrato un avviso, perché questo runtime non espone una scrittura locale sicura per ottenere il richiesto URL `file:`.
+
+Nota (ItemCard): `ItemCard(name, value?, description?, image?, meta?, badge?, badgeColor?, url?)` è la scheda di un elemento (app, prodotto, servizio, concorrente): immagine quadrata 64 con angoli squircle (senza immagine, l'iniziale su un riquadro tenue), nome 16 px semibold (con `url` è un link), valore 18 px, meta 13 px, badge e descrizione 15 px. Le schede consecutive in una `Col` sono separate da un filetto (`insertItemDividers` in `client/openui/row-layout.ts`).
+
+Nota (Source): `Source(label, url, more?)` è una pillola piccola con la favicon del dominio (14 px) e l'etichetta; `more` aggiunge «+N». Sta dentro una frase: `Text(["testo ", Source(...), " altro"])`. Tocco apre il link.
+
+Nota (BarList): `BarList(items, format?, currency?, caption?)`, con `items` = `{label, value, highlight?}`: una barra per voce proporzionale al massimo, che cresce all'ingresso in circa 500 ms con curva che rallenta. La voce `highlight` è verde, le altre grigie. `format` è number, currency (EUR di default, formato italiano) o percent.
+
+Nota (Highlight): `Highlight(title, [children], icon?, tone?)` è il riquadro «In breve» con sfondo tenue del tono (success, info, warning, purple). Va usato al massimo una volta per risposta, per il punto chiave.

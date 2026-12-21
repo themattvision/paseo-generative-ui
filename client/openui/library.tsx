@@ -5,7 +5,9 @@ import { createLibrary, defineComponent, useTriggerAction } from "./react-lang";
 import { openUiComponentDefs } from "../../shared/openui-signatures.js";
 import { Squircle } from "../ds/squircle.js";
 import { space, look } from "../ds/tokens.js";
-import { mergeItemText, rowItemLayout } from "./row-layout.js";
+import { insertItemDividers, mergeItemText, rowItemLayout } from "./row-layout.js";
+import { Badge } from "./badge.js";
+import { richRenderers } from "./rich-cards.js";
 import { OpenUiContext, useUi, type Renderer } from "./base.js";
 import { contentRenderers } from "./content.js";
 import { collapsibleRenderers } from "./collapsible.js";
@@ -32,7 +34,7 @@ const Col: Renderer = ({ props, renderNode }) => {
   const { compact } = useUi();
   return (
     <View style={{ width: "100%", gap: gapOf(props.gap, compact ? space[8] : space[16]), alignItems: alignMap[props.align as keyof typeof alignMap] ?? "stretch" }}>
-      {renderNode(mergeItemText(props.children, compact))}
+      {renderNode(insertItemDividers(mergeItemText(props.children, compact)))}
     </View>
   );
 };
@@ -138,20 +140,6 @@ const Caption: Renderer = ({ props }) => {
   return <Text selectable style={{ color: context.theme.colors.foreground, fontSize: 16, lineHeight: 26 }}><LinkedText>{String(props.text ?? "")}</LinkedText></Text>;
 };
 
-const badgeTone: Record<string, string> = {
-  neutral: "foregroundMuted", info: "accent", success: "statusSuccess", warning: "statusWarning", danger: "statusDanger", purple: "accent", pink: "accent",
-};
-
-const Badge: Renderer = ({ props }) => {
-  const context = useUi();
-  const tone = (context.theme.colors as Record<string, string>)[badgeTone[props.color ?? "neutral"] ?? "foregroundMuted"];
-  return (
-    <View style={{ alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: space[4], paddingHorizontal: space[8], paddingVertical: space[4], borderRadius: 999, backgroundColor: context.theme.colors.surface2 }}>
-      <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: tone }} />
-      <Text selectable style={{ color: context.theme.colors.foreground, fontSize: 12, fontWeight: "500" }}>{props.text}</Text>
-    </View>
-  );
-};
 
 /** Porta un colore #rrggbb ad alpha dato (il vetro tinto vuole un colore con trasparenza). */
 function withAlpha(color: string, alpha: number): string {
@@ -318,7 +306,7 @@ const Chart: Renderer = ({ props }) => {
 };
 
 const renderers: Record<string, Renderer> = {
-  Col, Row, Card, Title, Text: Text_, Caption, Badge, Button, CopyButton, AgentLink, Table, Chart, Audio, Feedback, ...visualRenderers, ...contentRenderers, ...collapsibleRenderers, ...instagramRenderers, ...controlRenderers, ...mediaRenderers, Video: VideoBlock, File: FileBlock, ...contactRenderers,
+  Col, Row, Card, Title, Text: Text_, Caption, Badge, Button, CopyButton, AgentLink, Table, Chart, Audio, Feedback, ...visualRenderers, ...contentRenderers, ...collapsibleRenderers, ...instagramRenderers, ...controlRenderers, ...mediaRenderers, Video: VideoBlock, File: FileBlock, ...contactRenderers, ...richRenderers,
 };
 
 export const openUiLibrary = createLibrary({

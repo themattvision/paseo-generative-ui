@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mergeItemText, rowItemLayout } from "../client/openui/row-layout.js";
+import { insertItemDividers, mergeItemText, rowItemLayout } from "../client/openui/row-layout.js";
 
 const n = (typeName: string, props: Record<string, unknown> = {}) => ({ typeName, props });
 
@@ -43,3 +43,10 @@ console.log("row-layout: ok");
   const full = n("Row", { children: [n("Icon"), n("Title"), n("Caption")] });
   assert.equal((mergeItemText([full, n("Text")], false) as unknown[]).length, 2);
 }
+
+// Filetto fra schede elemento (ItemCard) consecutive: fra una scheda e un testo non ne mette.
+const card = (name: string) => n("ItemCard", { name });
+assert.deepEqual((insertItemDividers([card("A"), card("B"), n("Text"), card("C")]) as { typeName?: string }[]).map((node) => node.typeName), ["ItemCard", "Divider", "ItemCard", "Text", "ItemCard"]);
+assert.deepEqual(insertItemDividers([card("A"), n("Text"), card("B")]), [card("A"), n("Text"), card("B")]);
+assert.equal(insertItemDividers("testo"), "testo");
+console.log("row-layout tests passed");
