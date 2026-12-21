@@ -19,6 +19,12 @@ assert.equal(rowItemLayout(long, false)?.trailingBelow, false);
 // Titolo e didascalia stanno nella stessa colonna.
 assert.equal(rowItemLayout([n("Icon"), n("Title"), n("Caption")], true)?.body.length, 2);
 
+// Badge fra titolo e testo (ordine Title, Badge, Text): resta una voce, con il badge fra le zone a destra del titolo.
+const mixed = rowItemLayout([n("Icon"), n("Title"), n("Badge", { text: "Rifiutato" }), n("Text")], false);
+assert.ok(mixed);
+assert.equal(mixed.body.length, 2);
+assert.equal(mixed.trailing.length, 1);
+
 // Non sono voci: solo badge, pulsanti, testo con un solo figlio, icona in mezzo ai testi.
 assert.equal(rowItemLayout([n("Badge"), n("Badge")], true), null);
 assert.equal(rowItemLayout([n("Title"), n("Button")], true), null);
