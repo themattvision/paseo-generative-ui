@@ -30,9 +30,12 @@ export function rowItemLayout(children: unknown, compact: boolean): RowItemLayou
   const first = nodes.findIndex(isText);
   const last = nodes.length - 1 - [...nodes].reverse().findIndex(isText);
   const notSpacer = (node: RowNode) => typeOf(node) !== "Spacer";
+  const isBadge = (node: RowNode) => typeOf(node) === "Badge";
   const leading = nodes.slice(0, first).filter(notSpacer);
-  const body = nodes.slice(first, last + 1).filter(notSpacer);
-  const trailing = nodes.slice(last + 1).filter(notSpacer);
+  // I badge in qualunque punto restano una voce (SINTOMO 21 dicembre 2026: Row([Icon, Title, Badge, Text]) cadeva nella riga
+  // generica con titolo enorme): vanno subito dopo il titolo, i testi restano nel corpo.
+  const body = nodes.slice(first, last + 1).filter((node) => notSpacer(node) && !isBadge(node));
+  const trailing = [...nodes.slice(first, last + 1).filter(isBadge), ...nodes.slice(last + 1).filter(notSpacer)];
   // Dentro il corpo restano solo i testi: un'icona o un badge in mezzo ai testi non è una voce semplice.
   if (!body.every(isText)) return null;
   const longBadge = trailing.some((node) => typeOf(node) === "Badge" && String((node as { props?: Record<string, unknown> }).props?.text ?? "").length > 14);
