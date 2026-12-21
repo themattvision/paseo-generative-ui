@@ -38,13 +38,22 @@ const Col: Renderer = ({ props, renderNode }) => (
 // badge a destra allineato alla prima riga; un badge lungo sul telefono scende sotto il testo, dentro la stessa colonna.
 const ItemRow: Renderer = ({ props, renderNode }) => {
   const { compact } = useUi();
+  const { theme } = useUi();
   const layout = rowItemLayout(props.children, compact)!;
+  // Il titolo di una voce è testo normale (peso medio, colore del testo, interlinea 1.5), non l'intestazione Markdown dell'app:
+  // quella usciva in grassetto e colorata (SINTOMO 21 dicembre 2026, Matteo: «tutto bold, tutto rosso, poca interlinea»).
+  const body = (child: unknown) => {
+    const node = child as { typeName?: string; props?: Record<string, unknown> };
+    if (node?.typeName !== "Title") return renderNode(child);
+    const size = node.props?.size === "md" ? 18 : 16;
+    return <Text selectable style={{ color: theme.colors.foreground, fontSize: size, lineHeight: Math.round(size * 1.5), fontWeight: "500" }}>{String(node.props?.text ?? "")}</Text>;
+  };
   const badges = layout.trailing.map((child, index) => <View key={index} style={{ alignSelf: "flex-start" }}>{renderNode(child)}</View>);
   return (
-    <View style={{ width: "100%", flexDirection: "row", alignItems: "flex-start", gap: gapOf(props.gap, space[12]) }}>
+    <View style={{ width: "100%", flexDirection: "row", alignItems: "flex-start", gap: gapOf(props.gap, space[12]), paddingVertical: space[8] }}>
       {layout.leading.map((child, index) => <View key={index} style={{ minHeight: 24, justifyContent: "center" }}>{renderNode(child)}</View>)}
       <View style={{ flex: 1, minWidth: 0, gap: space[4] }}>
-        {layout.body.map((child, index) => <View key={index} style={{ width: "100%" }}>{renderNode(child)}</View>)}
+        {layout.body.map((child, index) => <View key={index} style={{ width: "100%" }}>{body(child)}</View>)}
         {layout.trailingBelow ? <View style={{ flexDirection: "row", gap: space[8] }}>{badges}</View> : null}
       </View>
       {layout.trailingBelow ? null : badges.map((badge, index) => <View key={index} style={{ minHeight: 24, justifyContent: "center" }}>{badge}</View>)}
