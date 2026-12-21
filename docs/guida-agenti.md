@@ -100,6 +100,7 @@ SINTOMO: alla domanda «quanto regala ogni servizio?» la risposta era un blocco
 Come si costruisce:
 - in cima UNA riga di `Text` con il verdetto (al massimo 12 parole);
 - una riga per voce, `Row([Icon("check"), Title("AssemblyAI", "sm"), Spacer(), Badge("185 ore", "success")])`, più al massimo una `Caption` di circa 8 parole;
+- il plugin dispone da solo la riga: icona a sinistra, testo che va a capo con il rientro sotto il testo, badge a destra (se è lungo, sotto il testo); tu non aggiungi Card né box per ogni voce;
 - subito sotto la riga, il SUO `Collapsible("Leggi altro", "Chiudi", [dettagli])` con condizioni, trappole, fonti e il perché: ogni voce ha il suo piccolo pulsante;
 - fuori da un `Collapsible` nessun `Text` oltre circa 120 caratteri o due righe corte: se stai per scriverne di più, fai righe o spostalo in un `Collapsible`;
 - la riga finale in chat dice solo che il blocco è sotto, non lo ripete.

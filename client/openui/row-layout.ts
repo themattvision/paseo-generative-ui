@@ -1,0 +1,40 @@
+// Riga «voce» (21 dicembre 2026, Matteo dal telefono: «ogni elemento dell'elenco deve avere un rientro fatto bene, il testo
+// va a capo di fianco all'icona, come un vero designer»). SINTOMO: in `Row([Icon, Title, Spacer, Badge])` con il Row che va a
+// capo (compatto), un titolo lungo non entrava accanto all'icona e finiva sotto, e il badge ancora sotto.
+// Funzione pura, senza React Native, così si prova con un test.
+
+export type RowNode = { typeName?: string; props?: Record<string, unknown> } | string | null | undefined;
+
+export type RowItemLayout = {
+  /** Icone prima del testo: colonna stretta a sinistra. */
+  leading: RowNode[];
+  /** Testi (Title, Text, Caption) in colonna flessibile che va a capo con il rientro sospeso. */
+  body: RowNode[];
+  /** Badge e icone dopo il testo. */
+  trailing: RowNode[];
+  /** Su telefono, un badge lungo non sta a destra: va sotto il testo. */
+  trailingBelow: boolean;
+};
+
+const textTypes = ["Title", "Text", "Caption"];
+const sideTypes = ["Icon", "Badge", "Spacer"];
+const typeOf = (node: RowNode) => (typeof node === "object" && node !== null ? node.typeName ?? "" : "");
+
+/** Se la riga è una voce (almeno un testo, solo icone, badge e spaziatori attorno) la divide in tre zone, altrimenti null. */
+export function rowItemLayout(children: unknown, compact: boolean): RowItemLayout | null {
+  if (!Array.isArray(children) || children.length < 2) return null;
+  const nodes = children as RowNode[];
+  const isText = (node: RowNode) => textTypes.includes(typeOf(node));
+  if (!nodes.some(isText)) return null;
+  if (!nodes.every((node) => isText(node) || sideTypes.includes(typeOf(node)))) return null;
+  const first = nodes.findIndex(isText);
+  const last = nodes.length - 1 - [...nodes].reverse().findIndex(isText);
+  const notSpacer = (node: RowNode) => typeOf(node) !== "Spacer";
+  const leading = nodes.slice(0, first).filter(notSpacer);
+  const body = nodes.slice(first, last + 1).filter(notSpacer);
+  const trailing = nodes.slice(last + 1).filter(notSpacer);
+  // Dentro il corpo restano solo i testi: un'icona o un badge in mezzo ai testi non è una voce semplice.
+  if (!body.every(isText)) return null;
+  const longBadge = trailing.some((node) => typeOf(node) === "Badge" && String((node as { props?: Record<string, unknown> }).props?.text ?? "").length > 14);
+  return { leading, body, trailing, trailingBelow: compact && longBadge };
+}

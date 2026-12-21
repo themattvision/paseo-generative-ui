@@ -1,0 +1,29 @@
+import assert from "node:assert/strict";
+import { rowItemLayout } from "../client/openui/row-layout.js";
+
+const n = (typeName: string, props: Record<string, unknown> = {}) => ({ typeName, props });
+
+// Voce classica: icona, titolo, spaziatore, badge corto.
+const classic = rowItemLayout([n("Icon"), n("Title"), n("Spacer"), n("Badge", { text: "Tolte" })], true);
+assert.ok(classic);
+assert.equal(classic.leading.length, 1);
+assert.equal(classic.body.length, 1);
+assert.equal(classic.trailing.length, 1);
+assert.equal(classic.trailingBelow, false);
+
+// Badge lungo: sul telefono scende sotto il testo, sul desktop resta a destra.
+const long = [n("Icon"), n("Title"), n("Badge", { text: "50 ore al mese e oltre" })];
+assert.equal(rowItemLayout(long, true)?.trailingBelow, true);
+assert.equal(rowItemLayout(long, false)?.trailingBelow, false);
+
+// Titolo e didascalia stanno nella stessa colonna.
+assert.equal(rowItemLayout([n("Icon"), n("Title"), n("Caption")], true)?.body.length, 2);
+
+// Non sono voci: solo badge, pulsanti, testo con un solo figlio, icona in mezzo ai testi.
+assert.equal(rowItemLayout([n("Badge"), n("Badge")], true), null);
+assert.equal(rowItemLayout([n("Title"), n("Button")], true), null);
+assert.equal(rowItemLayout([n("Title")], true), null);
+assert.equal(rowItemLayout([n("Title"), n("Icon"), n("Caption")], true), null);
+assert.equal(rowItemLayout("testo", true), null);
+
+console.log("row-layout: ok");

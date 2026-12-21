@@ -5,6 +5,7 @@ import { createLibrary, defineComponent, useTriggerAction } from "./react-lang";
 import { openUiComponentDefs } from "../../shared/openui-signatures.js";
 import { Squircle } from "../ds/squircle.js";
 import { space, look } from "../ds/tokens.js";
+import { rowItemLayout } from "./row-layout.js";
 import { OpenUiContext, useUi, type Renderer } from "./base.js";
 import { contentRenderers } from "./content.js";
 import { collapsibleRenderers } from "./collapsible.js";
@@ -33,8 +34,28 @@ const Col: Renderer = ({ props, renderNode }) => (
   </View>
 );
 
-const Row: Renderer = ({ props, renderNode }) => {
+// Voce con icona, testo e badge: icona a sinistra, testo che va a capo con il rientro sotto il testo (non sotto l'icona),
+// badge a destra allineato alla prima riga; un badge lungo sul telefono scende sotto il testo, dentro la stessa colonna.
+const ItemRow: Renderer = ({ props, renderNode }) => {
   const { compact } = useUi();
+  const layout = rowItemLayout(props.children, compact)!;
+  const badges = layout.trailing.map((child, index) => <View key={index} style={{ alignSelf: "flex-start" }}>{renderNode(child)}</View>);
+  return (
+    <View style={{ width: "100%", flexDirection: "row", alignItems: "flex-start", gap: gapOf(props.gap, space[12]) }}>
+      {layout.leading.map((child, index) => <View key={index} style={{ minHeight: 24, justifyContent: "center" }}>{renderNode(child)}</View>)}
+      <View style={{ flex: 1, minWidth: 0, gap: space[4] }}>
+        {layout.body.map((child, index) => <View key={index} style={{ width: "100%" }}>{renderNode(child)}</View>)}
+        {layout.trailingBelow ? <View style={{ flexDirection: "row", gap: space[8] }}>{badges}</View> : null}
+      </View>
+      {layout.trailingBelow ? null : badges.map((badge, index) => <View key={index} style={{ minHeight: 24, justifyContent: "center" }}>{badge}</View>)}
+    </View>
+  );
+};
+
+const Row: Renderer = (renderProps) => {
+  const { props, renderNode } = renderProps;
+  const { compact } = useUi();
+  if (rowItemLayout(props.children, compact)) return <ItemRow {...renderProps} />;
   const justify = props.justify === "between" ? "space-between" : props.justify === "end" ? "flex-end" : props.justify === "center" ? "center" : "flex-start";
   return (
     <View style={{ width: "100%", flexDirection: "row", flexWrap: props.wrap || compact ? "wrap" : "nowrap", gap: gapOf(props.gap, space[8]), alignItems: alignMap[props.align as keyof typeof alignMap] ?? "center", justifyContent: justify }}>
