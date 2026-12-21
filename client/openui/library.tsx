@@ -20,6 +20,7 @@ import { LinkedText, Prose } from "./rich-text.js";
 import { Feedback } from "./feedback.js";
 import { visualRenderers } from "./visuals.js";
 import { VideoBlock } from "./video-player.js";
+import { FileBlock } from "./file-card.js";
 
 export { OpenUiContext };
 
@@ -277,7 +278,7 @@ const Chart: Renderer = ({ props }) => {
 };
 
 const renderers: Record<string, Renderer> = {
-  Col, Row, Card, Title, Text: Text_, Caption, Badge, Button, CopyButton, AgentLink, Table, Chart, Audio, Feedback, ...visualRenderers, ...contentRenderers, ...collapsibleRenderers, ...instagramRenderers, ...controlRenderers, ...mediaRenderers, Video: VideoBlock, ...contactRenderers,
+  Col, Row, Card, Title, Text: Text_, Caption, Badge, Button, CopyButton, AgentLink, Table, Chart, Audio, Feedback, ...visualRenderers, ...contentRenderers, ...collapsibleRenderers, ...instagramRenderers, ...controlRenderers, ...mediaRenderers, Video: VideoBlock, File: FileBlock, ...contactRenderers,
 };
 
 export const openUiLibrary = createLibrary({

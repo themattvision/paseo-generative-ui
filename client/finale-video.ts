@@ -41,7 +41,17 @@ export interface FinaleVideoV2 {
     chunks: number;
     readChunk: (index: number) => Promise<string>;
     onProgress?: (done: number, total: number) => void;
+    /** Con un nome il file va in una cartella propria con quel nome (originali di ogni tipo). */
+    fileName?: string;
+    /** Se ritorna true la scrittura si ferma (pulsante Annulla) e il file parziale si cancella. */
+    cancelled?: () => boolean;
   }): Promise<string>;
+  /** Aree di sicurezza di iOS, da usare come margini dei comandi a schermo intero. */
+  useInsets(): { top: number; right: number; bottom: number; left: number };
+  /** Salva nella libreria Foto. `denied` se manca il permesso. */
+  saveToPhotos(uri: string): Promise<"saved" | "denied">;
+  /** Foglio di condivisione di iOS (da lì «Salva su File»). */
+  shareFile(uri: string, mime?: string): Promise<void>;
   Player(props: {
     uri: string;
     playing: boolean;

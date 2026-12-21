@@ -1,5 +1,5 @@
 import { createElement, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Animated, Easing, Image, Modal, PanResponder, Platform, Pressable, SafeAreaView, Text, View, useWindowDimensions } from "react-native";
+import { ActivityIndicator, Animated, Easing, Image, Modal, PanResponder, Platform, Pressable, Text, View, useWindowDimensions } from "react-native";
 import { Icon as PaseoIcon } from "@getpaseo/plugin/client/ui";
 import { useRpc } from "@getpaseo/plugin/client";
 import { loadVideoChunk, loadVideoInfo } from "../../shared/video.js";
@@ -9,9 +9,11 @@ import { Squircle } from "../ds/squircle.js";
 import { look, space } from "../ds/tokens.js";
 import { radiusOf, useUi, type Renderer } from "./base.js";
 import { decodeChunk, formatTime, positionFromX } from "./video-utils.js";
+import { MediaActions, useMediaInfo } from "./media-actions.js";
 
-// LETTORE VIDEO COMPLETO nei blocchi `Video(path, caption?)` (21 dicembre 2026). Il video intero, qualità originale o
-// copia HQ del plugin, arriva a pezzi con `video.chunk`. Il poster e la durata vengono da `video.info`.
+// LETTORE VIDEO nei blocchi `Video(path, caption?)` (21 dicembre 2026). In chat arriva la COPIA LEGGERA preparata sul Mac
+// (mai l'originale), a pezzi con `video.chunk`; poster e durata vengono da `video.info`. Sotto il video i pulsanti di
+// media-actions.tsx portano sul telefono l'originale e lo salvano nella libreria Foto.
 // Telefono con il ponte v2 di Finale iPhone: prepara il file nella cache dell'app e lo riproduce con audio.
 // Telefono senza ponte: solo il poster con la riga che avvisa. Web e desktop: un Blob mp4 e <video controls>.
 
@@ -70,10 +72,14 @@ type TransportProps = {
   onPosition: (ms: number, playing: boolean) => void;
   onFullscreen?: () => void;
   onExit?: () => void;
+  /** Aree di sicurezza di iOS: a schermo intero i comandi stanno dentro questi margini. Inline sono zero. */
+  insets?: { top: number; right: number; bottom: number; left: number };
 };
 
+const noInsets = { top: 0, right: 0, bottom: 0, left: 0 };
+
 /** Riproduttore nativo con comandi sovrapposti: spariscono dopo 3 secondi e tornano con un tocco. */
-function Transport({ player: Player, uri, startMs, startPlaying, muted, onMuted, onPosition, onFullscreen, onExit }: TransportProps) {
+function Transport({ player: Player, uri, startMs, startPlaying, muted, onMuted, onPosition, onFullscreen, onExit, insets = noInsets }: TransportProps) {
   const [req, setReq] = useState({ playing: startPlaying, seekMs: startMs, nonce: 1 });
   const [status, setStatus] = useState<FinaleVideoStatus>({ positionMs: startMs, durationMs: 0, playing: false, ended: false, hasAudio: false, loading: true });
   const [scrubMs, setScrubMs] = useState<number | null>(null);
@@ -164,11 +170,11 @@ function Transport({ player: Player, uri, startMs, startPlaying, muted, onMuted,
       ) : null}
       <Animated.View pointerEvents={visible ? "box-none" : "none"} style={[fill, { opacity: fade }]}>
         {onExit ? (
-          <Pressable accessibilityRole="button" accessibilityLabel="Chiudi" hitSlop={8} onPress={onExit} style={[overlayButton, { position: "absolute", top: space[12], left: space[12] }]}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Chiudi" hitSlop={8} onPress={onExit} style={[overlayButton, { position: "absolute", top: insets.top + space[12], left: insets.left + space[12] }]}>
             <PaseoIcon name="X" size={18} color="#ffffff" />
           </Pressable>
         ) : null}
-        <View style={{ position: "absolute", left: space[8], right: space[8], bottom: space[8], flexDirection: "row", alignItems: "center", gap: space[8], paddingHorizontal: space[8], paddingVertical: space[4], borderRadius: 999, backgroundColor: "rgba(20,20,26,0.72)" }}>
+        <View style={{ position: "absolute", left: insets.left + space[8], right: insets.right + space[8], bottom: insets.bottom + space[8], flexDirection: "row", alignItems: "center", gap: space[8], paddingHorizontal: space[8], paddingVertical: space[4], borderRadius: 999, backgroundColor: "rgba(20,20,26,0.72)" }}>
           <Pressable accessibilityRole="button" accessibilityLabel={playing ? "Pausa" : "Riproduci"} hitSlop={8} onPress={toggle}>
             <PaseoIcon name={playing ? "Pause" : "Play"} size={18} color="#ffffff" />
           </Pressable>
@@ -212,6 +218,7 @@ export function VideoPlayer({ path, caption, props }: { path: string; caption?: 
   const [muted, setMuted] = useState(false);
   const [full, setFull] = useState(false);
   const resume = useRef({ ms: 0, playing: true });
+  const original = useMediaInfo(path);
   const web = Platform.OS === "web";
   const v2 = web ? null : getFinaleVideoV2();
 
@@ -319,23 +326,32 @@ export function VideoPlayer({ path, caption, props }: { path: string; caption?: 
     <View style={{ width: "100%", gap: space[8] }}>
       <View style={{ width: "100%", maxWidth: frameMax, alignSelf: "center" }}>{frame}</View>
       {caption ? <Text style={{ color: theme.colors.foreground, fontSize: 13, lineHeight: 18 }}>{caption}</Text> : null}
+      {original.info ? <MediaActions path={path} info={original.info} /> : null}
       {full && v2 && source ? (
-        <Modal visible animationType="fade" onRequestClose={() => setFull(false)}>
-          <SafeAreaView style={{ flex: 1, backgroundColor: "#000" }}>
-            <Transport
-              key="full"
-              player={v2.Player}
-              uri={source}
-              startMs={resume.current.ms}
-              startPlaying={resume.current.playing}
-              muted={muted}
-              onMuted={setMuted}
-              onPosition={(ms, now) => { resume.current = { ms, playing: now }; }}
-              onExit={() => setFull(false)}
-            />
-          </SafeAreaView>
+        <Modal visible animationType="fade" statusBarTranslucent supportedOrientations={["portrait", "landscape"]} onRequestClose={() => setFull(false)}>
+          <FullscreenTransport
+            v2={v2}
+            uri={source}
+            startMs={resume.current.ms}
+            startPlaying={resume.current.playing}
+            muted={muted}
+            onMuted={setMuted}
+            onPosition={(ms, now) => { resume.current = { ms, playing: now }; }}
+            onExit={() => setFull(false)}
+          />
         </Modal>
       ) : null}
+    </View>
+  );
+}
+
+// Margini presi dalle aree di sicurezza vere del telefono (notch, barra di stato, home indicator, lati in orizzontale).
+function FullscreenTransport({ v2, ...rest }: Omit<TransportProps, "player" | "insets"> & { v2: FinaleVideoV2 }) {
+  // Con un Finale vecchio il ponte non ha useInsets: margini zero, come prima. Il ramo è costante per tutta la vita dell'app.
+  const insets = v2.useInsets ? v2.useInsets() : noInsets;
+  return (
+    <View style={{ flex: 1, backgroundColor: "#000" }}>
+      <Transport key="full" player={v2.Player} insets={insets} {...rest} />
     </View>
   );
 }

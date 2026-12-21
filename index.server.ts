@@ -6,9 +6,10 @@ import type { PluginHookContext, PluginServerContext } from "@getpaseo/plugin/se
 import { loadLocalImage, localImagePaths, normalizeImagePath } from "./server/local-images.js";
 import { loadImage } from "./shared/images.js";
 import { loadAudio } from "./shared/audio.js";
-import { loadVideo, loadVideoChunk, loadVideoInfo, loadVideoPoster, localVideoPaths } from "./shared/video.js";
+import { loadMediaChunk, loadMediaInfo, loadVideo, loadVideoChunk, loadVideoInfo, loadVideoPoster, localFilePaths, localVideoPaths } from "./shared/video.js";
 import { posterDataUri, prepareVideo, previewDataUri } from "./server/video-previews.js";
 import { videoChunk, videoInfo } from "./server/video-full.js";
+import { mediaChunk, mediaInfo } from "./server/media-files.js";
 import { authorizeAudioSources, createAudioLoader } from "./server/audio-previews.js";
 import { mcpProgram } from "./server/mcp-program.js";
 import {
@@ -122,6 +123,15 @@ export default function contribute(server: PluginServerContext) {
   server.handle(loadVideoChunk, async ({ path, index }) => {
     if (!imagePaths.has(normalizeImagePath(path))) throw new Error("Video not available.");
     return { data: await videoChunk(path, index) };
+  });
+  // RPC dell'originale di qualunque media (video, foto, audio, zip, altri file), a pezzi, solo per file già registrati.
+  server.handle(loadMediaInfo, ({ path }) => {
+    if (!imagePaths.has(normalizeImagePath(path))) throw new Error("File not available.");
+    return mediaInfo(path);
+  });
+  server.handle(loadMediaChunk, async ({ path, index }) => {
+    if (!imagePaths.has(normalizeImagePath(path))) throw new Error("File not available.");
+    return { data: await mediaChunk(path, index) };
   });
   const pendingRows = new Map<string, Map<string, ReturnType<typeof generativeUiSchema.parse>>>();
   async function flushPending(agentId: string) {
@@ -255,7 +265,7 @@ export default function contribute(server: PluginServerContext) {
       // (il daemon rifiuta righe plugin oltre 64 KiB, sintomo del 25 novembre: carosello da 13 slide che non
       // compariva mai). Si controlla che esistano e si registrano nell'elenco servito dall'RPC images.load.
       if (typeof data.openui === "string") {
-        for (const rawPath of [...localImagePaths(data.openui), ...localVideoPaths(data.openui)]) {
+        for (const rawPath of [...localImagePaths(data.openui), ...localVideoPaths(data.openui), ...localFilePaths(data.openui)]) {
           const file = normalizeImagePath(rawPath);
           if (!existsSync(file) || !statSync(file).isFile()) {
             throw new Error(`Image not found: ${file}. Pass a file that exists on this computer.`);

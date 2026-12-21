@@ -247,7 +247,15 @@ export const openUiComponentDefs: { name: string; description: string; props: z.
   },
   {
     name: "Video",
-    description: "Full video player for an mp4, mov, m4v or webm file on the Mac (absolute path): original quality when the phone can play it, otherwise a high quality copy, with sound, seek bar and fullscreen. path is the absolute file path, caption an optional line under the player. Use it for videos longer than a few seconds, instead of Image.",
+    description: "Video player for an mp4, mov, m4v or webm file on the Mac (absolute path). The chat receives a light streaming copy prepared on the Mac (up to 1280 px, at most 40 MiB), with sound, seek bar and fullscreen; the original stays on the Mac. Under the player the user finds the buttons Scarica originale (brings the real file to the phone) and then Salva video (Photos library). path is the absolute file path, caption an optional line under the player. Use it for videos longer than a few seconds, instead of Image.",
+    props: z.object({
+      path: z.string(),
+      caption: z.string().optional(),
+    }),
+  },
+  {
+    name: "File",
+    description: "Card for any file that lives on the Mac (zip, photo, audio, pdf, document, any type), absolute path. The chat only shows name, size and type; the buttons Scarica originale (brings the real file to the phone, with progress and cancel) and then the right save button for the type (Salva zip or Salva file through the iOS share sheet, Salva foto in the Photos library) do the rest. Use it whenever you deliver a file that is not a video player or an image preview, and next to any media the user may want to keep. caption is an optional line under the card.",
     props: z.object({
       path: z.string(),
       caption: z.string().optional(),

@@ -52,7 +52,7 @@ Il plugin riproduce i piccoli WAV PCM come sono. Con FFmpeg converte gli altri f
 
 ## Video completo con Video(...)
 
-`Video("/percorso/demo.mp4", "didascalia")` mostra il video intero, con audio, barra di avanzamento e schermo intero, di qualunque durata. Usalo per registrazioni lunghe o quando serve il sonoro. Il poster compare subito nel rapporto reale; il video arriva al primo tocco su play (su desktop e web il browser lo riproduce, sul telefono lo prepara l'app Finale con l'ultima versione). Se il telefono ha una versione vecchia di Finale, o l'app Paseo normale, resta il poster con la scritta che serve l'ultima versione di Finale.
+`Video("/percorso/demo.mp4", "didascalia")` mostra il video con audio, barra di avanzamento e schermo intero, di qualunque durata. In chat arriva una copia leggera preparata sul Mac (non l'originale); sotto il video ci sono i pulsanti «Scarica originale» e poi «Salva video» nella libreria Foto. Usalo per registrazioni lunghe o quando serve il sonoro. Per consegnare uno zip o un altro file usa `File("/percorso/file.zip", "didascalia")`, che mostra nome e peso e gli stessi pulsanti («Salva zip» o «Salva file»). Il poster compare subito nel rapporto reale; il video arriva al primo tocco su play (su desktop e web il browser lo riproduce, sul telefono lo prepara l'app Finale con l'ultima versione). Se il telefono ha una versione vecchia di Finale, o l'app Paseo normale, resta il poster con la scritta che serve l'ultima versione di Finale.
 
 Per dimostrazioni brevi senza attese va bene `Image` con un mp4: diventa una GIF animata leggera, senza audio, che parte da sola. Scegli `Image` per uno o due secondi di gesto e `Video` per tutto il resto.
 

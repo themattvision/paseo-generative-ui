@@ -46,9 +46,10 @@ export const loadVideoInfo = defineRpc({
     width: z.number(),
     height: z.number(),
     hasAudio: z.boolean(),
-    kind: z.enum(["original", "hq"]),
+    kind: z.enum(["original", "hq", "stream"]),
     key: z.string(),
     poster: z.string().optional(),
+    originalSize: z.number().optional(),
   }),
 });
 
@@ -57,3 +58,27 @@ export const loadVideoChunk = defineRpc({
   input: z.object({ path: z.string().min(1).max(2048), index: z.number().int().min(0) }),
   output: z.object({ data: z.string() }),
 });
+
+// QUALUNQUE MEDIA, ORIGINALE A PEZZI (21 dicembre 2026). In chat arriva solo una copia leggera (video) o l'anteprima;
+// il file vero sta sul Mac e si porta sul telefono solo col pulsante «Scarica originale», con questi due RPC.
+export const mediaKinds = ["video", "photo", "audio", "zip", "file"] as const;
+export type MediaKind = (typeof mediaKinds)[number];
+
+export const loadMediaInfo = defineRpc({
+  name: "media.info",
+  input: z.object({ path: z.string().min(1).max(2048) }),
+  output: z.object({ size: z.number(), chunkSize: z.number(), chunks: z.number(), name: z.string(), mime: z.string(), kind: z.enum(mediaKinds), key: z.string() }),
+});
+
+export const loadMediaChunk = defineRpc({
+  name: "media.chunk",
+  input: z.object({ path: z.string().min(1).max(2048), index: z.number().int().min(0) }),
+  output: z.object({ data: z.string() }),
+});
+
+/** Percorsi dei blocchi File("/percorso", ...): vanno registrati come quelli delle immagini per poter essere serviti. */
+export function localFilePaths(text: string): string[] {
+  const paths = new Set<string>();
+  for (const match of text.matchAll(/File\(\s*"((?:file:\/\/)?\/[^"\n]*)"/g)) paths.add(match[1] ?? "");
+  return [...paths];
+}

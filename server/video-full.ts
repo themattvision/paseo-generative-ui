@@ -1,17 +1,17 @@
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, statSync } from "node:fs";
-import { open } from "node:fs/promises";
 import { homedir } from "node:os";
-import { dirname, extname, join } from "node:path";
+import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { videoChunkBytes } from "../shared/video.js";
 import { normalizeImagePath } from "./local-images.js";
+import { readChunk } from "./media-files.js";
 
-// VIDEO COMPLETO (21 dicembre 2026). Il file arriva al telefono a pezzi con `video.chunk`, quindi la durata e la qualità
-// non sono limitate dal messaggio RPC. Si serve l'originale tale e quale se il telefono lo riproduce già (mp4, mov o m4v
-// con H.264 o HEVC, audio AAC o assente, fino a 48 MiB). Altrimenti si prepara una copia di alta qualità in cache,
-// nella stessa cartella di server/video-previews.ts.
+// VIDEO COMPLETO (21 dicembre 2026), corretto lo stesso giorno su richiesta di Matteo: in chat NON arriva l'originale
+// ma una copia leggera preparata qui con ffmpeg (al massimo 1280 px sul lato lungo, peso massimo 40 MiB, in cache).
+// Il file arriva al telefono a pezzi con `video.chunk`. L'originale resta sul Mac e si scarica solo col pulsante
+// «Scarica originale» (RPC `media.info` e `media.chunk`, server/media-files.ts).
 
 const run = promisify(execFile);
 const dataDirectory = join(process.env.PASEO_PLUGIN_DATA_DIR ?? join(process.env.PASEO_HOME ?? join(homedir(), ".paseo"), "plugin-data", "generative-ui"));
@@ -20,13 +20,13 @@ const binary = (name: string) => [join(homedir(), "homebrew", "bin", name), `/op
 const ffmpeg = process.env.GENERATIVE_UI_FFMPEG ?? binary("ffmpeg");
 const ffprobe = process.env.GENERATIVE_UI_FFPROBE ?? binary("ffprobe");
 
-const maxOriginalBytes = 48 * 1024 * 1024;
+const maxStreamBytes = 40 * 1024 * 1024;
 const transcodeTimeoutMs = 15 * 60_000;
 
-export type Served = { path: string; kind: "original" | "hq"; size: number; mime: string; durationMs: number; width: number; height: number; hasAudio: boolean; key: string };
+export type Served = { path: string; kind: "stream"; originalSize: number; size: number; mime: string; durationMs: number; width: number; height: number; hasAudio: boolean; key: string };
 export type VideoInfo = Omit<Served, "path"> & { chunkSize: number; chunks: number; poster?: string };
 
-type Probe = { hasAudio: boolean; videoCodec?: string; audioCodec?: string; width: number; height: number; durationMs: number };
+type Probe = { hasAudio: boolean; width: number; height: number; durationMs: number };
 
 /** Stessa formula di video-previews (percorso, dimensione, data di modifica), così la cache si riusa. */
 export function fileKey(file: string, size: number, mtimeMs: number): string {
@@ -39,40 +39,30 @@ async function probe(file: string): Promise<Probe> {
   const streams = parsed.streams ?? [];
   const video = streams.find((stream) => stream.codec_type === "video");
   const audio = streams.find((stream) => stream.codec_type === "audio");
-  return { hasAudio: audio !== undefined, videoCodec: video?.codec_name, audioCodec: audio?.codec_name, width: video?.width ?? 0, height: video?.height ?? 0, durationMs: Math.round(Number(parsed.format?.duration ?? 0) * 1000) };
+  return { hasAudio: audio !== undefined, width: video?.width ?? 0, height: video?.height ?? 0, durationMs: Math.round(Number(parsed.format?.duration ?? 0) * 1000) };
+}
+
+// Bitrate scelto in modo che anche un video lungo resti sotto il tetto di peso (audio 96 kbit/s compreso).
+export function streamBitrate(durationMs: number): number {
+  const budget = Math.floor((maxStreamBytes * 8 * 0.9) / Math.max(1, durationMs / 1000)) - 96_000;
+  return Math.max(300_000, Math.min(2_000_000, budget));
 }
 
 // Scritto su un file provvisorio e poi rinominato, così una copia interrotta non viene mai servita.
-async function transcode(file: string, target: string): Promise<void> {
+async function transcode(file: string, target: string, durationMs: number): Promise<void> {
   mkdirSync(dirname(target), { recursive: true });
   const partial = join(dirname(target), "video.part.mp4");
-  await run(ffmpeg, ["-y", "-v", "error", "-i", file, "-map", "0:v:0", "-map", "0:a?", "-vf", "scale='min(1920,iw)':'min(1920,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2", "-c:v", "h264_videotoolbox", "-b:v", "6M", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", partial], { timeout: transcodeTimeoutMs, maxBuffer: 1024 * 1024 });
+  await run(ffmpeg, ["-y", "-v", "error", "-i", file, "-map", "0:v:0", "-map", "0:a?", "-vf", "scale='min(1280,iw)':'min(1280,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2", "-c:v", "h264_videotoolbox", "-b:v", String(streamBitrate(durationMs)), "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", partial], { timeout: transcodeTimeoutMs, maxBuffer: 1024 * 1024 });
   renameSync(partial, target);
 }
 
-async function serve(file: string, size: number, id: string): Promise<Served> {
+async function serve(file: string, originalSize: number, id: string): Promise<Served> {
   const source = await probe(file);
-  const ext = extname(file).slice(1).toLowerCase();
-  const native = ["mp4", "mov", "m4v"].includes(ext) && ["h264", "hevc"].includes(source.videoCodec ?? "") && (!source.hasAudio || source.audioCodec === "aac") && size <= maxOriginalBytes;
-  let path = file;
-  let info = source;
-  if (!native) {
-    path = join(cacheDirectory, `hq-${id}`, "video.mp4");
-    if (!existsSync(path)) await transcode(file, path);
-    info = await probe(path);
-  }
+  const path = join(cacheDirectory, `stream-${id}`, "video.mp4");
+  if (!existsSync(path)) await transcode(file, path, source.durationMs);
+  const info = await probe(path);
   const stat = statSync(path);
-  return {
-    path,
-    kind: native ? "original" : "hq",
-    size: stat.size,
-    mime: native && ext === "mov" ? "video/quicktime" : "video/mp4",
-    durationMs: info.durationMs,
-    width: info.width,
-    height: info.height,
-    hasAudio: info.hasAudio,
-    key: fileKey(path, stat.size, stat.mtimeMs),
-  };
+  return { path, kind: "stream", originalSize, size: stat.size, mime: "video/mp4", durationMs: info.durationMs, width: info.width, height: info.height, hasAudio: info.hasAudio, key: fileKey(path, stat.size, stat.mtimeMs) };
 }
 
 // Una sola preparazione per file, le richieste successive (info e pezzi) aspettano la stessa promessa.
@@ -120,23 +110,12 @@ export async function videoInfo(rawPath: string): Promise<VideoInfo> {
     hasAudio: served.hasAudio,
     kind: served.kind,
     key: served.key,
+    originalSize: served.originalSize,
     poster: await posterOf(rawPath),
   };
 }
 
 export async function videoChunk(rawPath: string, index: number): Promise<string> {
   const served = await resolveVideo(rawPath);
-  const chunks = Math.ceil(served.size / videoChunkBytes);
-  if (!Number.isInteger(index) || index < 0 || index >= chunks) throw new Error(`Chunk ${index} out of range (0 to ${chunks - 1}).`);
-  const start = index * videoChunkBytes;
-  const length = Math.min(videoChunkBytes, served.size - start);
-  const handle = await open(served.path, "r");
-  try {
-    const buffer = Buffer.alloc(length);
-    const { bytesRead } = await handle.read(buffer, 0, length, start);
-    if (bytesRead !== length) throw new Error("Video changed while it was being read.");
-    return buffer.toString("base64");
-  } finally {
-    await handle.close();
-  }
+  return readChunk(served.path, served.size, index);
 }

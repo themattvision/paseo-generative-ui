@@ -5,7 +5,8 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "no
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { videoChunkBytes } from "../shared/video.js";
-import { videoChunk, videoInfo } from "../server/video-full.js";
+import { streamBitrate, videoChunk, videoInfo } from "../server/video-full.js";
+import { mediaChunk, mediaInfo } from "../server/media-files.js";
 
 // Fixture reali create con ffmpeg (lavfi), nessuna rete.
 const binary = (name: string) => [join(homedir(), "homebrew", "bin", name), `/opt/homebrew/bin/${name}`].find((path) => existsSync(path)) ?? name;
@@ -32,27 +33,49 @@ try {
     return { info, bytes: Buffer.concat(parts) };
   };
 
-  const original = await readAll(mp4);
-  assert.equal(original.info.kind, "original", "un mp4 h264 con audio aac deve essere servito tale e quale");
-  assert.equal(original.info.chunkSize, videoChunkBytes);
-  assert.equal(original.info.chunks, Math.ceil(original.info.size / videoChunkBytes), "chunks deve essere ceil(size / chunkSize)");
-  assert.ok(original.info.chunks >= 2, "il test deve produrre più pezzi");
-  assert.equal(original.info.hasAudio, true, "l'audio deve essere riconosciuto");
-  assert.equal(original.info.width, 640);
-  assert.ok(Math.abs(original.info.durationMs - 3000) < 300, "durata circa 3 secondi");
-  assert.equal(original.info.mime, "video/mp4");
-  assert.match(original.info.key, /^[0-9a-f]{32}$/);
-  assert.ok(original.info.poster?.startsWith("data:image/jpeg;base64,"), "il poster è un JPEG");
-  assert.equal(original.bytes.length, original.info.size);
-  assert.equal(sha256(original.bytes), sha256(readFileSync(mp4)), "i pezzi concatenati devono essere identici al file");
-  await assert.rejects(videoChunk(mp4, original.info.chunks), /out of range/, "un pezzo fuori elenco va rifiutato");
+  // In chat arriva la copia leggera, mai l'originale.
+  const stream = await readAll(mp4);
+  assert.equal(stream.info.kind, "stream", "il telefono riceve la copia leggera");
+  assert.equal(stream.info.originalSize, readFileSync(mp4).length, "originalSize è il peso del file vero");
+  assert.equal(stream.info.chunkSize, videoChunkBytes);
+  assert.equal(stream.info.chunks, Math.ceil(stream.info.size / videoChunkBytes), "chunks deve essere ceil(size / chunkSize)");
+  assert.equal(stream.info.hasAudio, true, "l'audio deve essere riconosciuto");
+  assert.equal(stream.info.width, 640);
+  assert.ok(Math.abs(stream.info.durationMs - 3000) < 300, "durata circa 3 secondi");
+  assert.equal(stream.info.mime, "video/mp4");
+  assert.match(stream.info.key, /^[0-9a-f]{32}$/);
+  assert.ok(stream.info.poster?.startsWith("data:image/jpeg;base64,"), "il poster è un JPEG");
+  assert.equal(stream.bytes.length, stream.info.size);
+  assert.notEqual(sha256(stream.bytes), sha256(readFileSync(mp4)), "la copia leggera non è l'originale");
+  await assert.rejects(videoChunk(mp4, stream.info.chunks), /out of range/, "un pezzo fuori elenco va rifiutato");
 
-  const hq = await readAll(webm);
-  assert.equal(hq.info.kind, "hq", "un webm va trasformato in copia di alta qualità");
-  assert.equal(hq.bytes.length, hq.info.size);
-  assert.equal(hq.bytes.subarray(4, 8).toString("latin1"), "ftyp", "la copia è un contenitore mp4");
+  // L'originale si scarica a parte, a pezzi, identico byte per byte.
+  const media = mediaInfo(mp4);
+  assert.equal(media.kind, "video");
+  assert.equal(media.name, "clip.mp4");
+  assert.equal(media.size, readFileSync(mp4).length);
+  assert.ok(media.chunks >= 2, "il test deve produrre più pezzi");
+  const parts: Buffer[] = [];
+  for (let index = 0; index < media.chunks; index += 1) parts.push(Buffer.from(await mediaChunk(mp4, index), "base64"));
+  assert.equal(sha256(Buffer.concat(parts)), sha256(readFileSync(mp4)), "i pezzi dell'originale concatenati devono essere identici al file");
+  await assert.rejects(mediaChunk(mp4, media.chunks), /out of range/);
+
+  const zip = join(dir, "pacchetto.zip");
+  writeFileSync(zip, Buffer.from("PK\u0003\u0004prova"));
+  assert.equal(mediaInfo(zip).kind, "zip");
+  assert.equal(mediaInfo(join(dir, "clip.webm")).kind, "video");
+
+  // Tetto di peso: un video lungo scende di bitrate ma mai sotto il minimo.
+  assert.equal(streamBitrate(60_000), 2_000_000);
+  assert.ok(streamBitrate(3600_000) < 500_000);
+  assert.equal(streamBitrate(100_000_000), 300_000);
+
+  const webmStream = await readAll(webm);
+  assert.equal(webmStream.info.kind, "stream");
+  assert.equal(webmStream.bytes.length, webmStream.info.size);
+  assert.equal(webmStream.bytes.subarray(4, 8).toString("latin1"), "ftyp", "la copia è un contenitore mp4");
   const served = join(dir, "served.mp4");
-  writeFileSync(served, hq.bytes);
+  writeFileSync(served, webmStream.bytes);
   const format = execFileSync(ffprobe, ["-v", "error", "-show_entries", "format=format_name", "-of", "csv=p=0", served], { encoding: "utf8" });
   assert.match(format, /mp4/, "ffprobe legge la copia come mp4");
 } finally {
