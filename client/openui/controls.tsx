@@ -1,6 +1,8 @@
 import { useRef, useState } from "react";
 import { Animated, Pressable, Text, TextInput, View } from "react-native";
+import { Icon as PaseoIcon } from "@getpaseo/plugin/client/ui";
 import { Squircle } from "../ds/squircle.js";
+import { lucideName } from "./media.js";
 import { look, space } from "../ds/tokens.js";
 import { useUi, type Renderer } from "./base.js";
 
@@ -150,9 +152,10 @@ export function StepButton({ sign, onPress }: { sign: 1 | -1; onPress: () => voi
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={sign < 0 ? "Diminuisci" : "Aumenta"} onPressIn={() => springTo(0.9)} onPressOut={() => springTo(1)} onPress={onPress} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
       <Animated.View style={{ transform: [{ scale }] }}>
-        <Squircle radius={18} style={{ width: 36, height: 36, alignItems: "center", justifyContent: "center", backgroundColor: theme.colors.border }}>
-          <Text style={{ color: theme.colors.foreground, fontSize: 20, lineHeight: 22, fontWeight: "600" }}>{sign < 0 ? "−" : "+"}</Text>
-        </Squircle>
+        {/* Cerchio pieno con icona vettoriale: il glifo di testo «−» stava fuori centro per le metriche del font (Matteo, 21 dicembre). */}
+        <View style={{ width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: theme.colors.border }}>
+          <PaseoIcon name={lucideName(sign < 0 ? "minus" : "plus")} size={18} color={theme.colors.foreground} />
+        </View>
       </Animated.View>
     </Pressable>
   );
