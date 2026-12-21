@@ -30,3 +30,30 @@ export const loadVideo = defineRpc({
   input: z.object({ path: z.string().min(1).max(2048) }),
   output: z.object({ ok: z.boolean(), uri: z.string().optional(), hasAudio: z.boolean(), clipped: z.boolean(), message: z.string().optional() }),
 });
+
+// VIDEO COMPLETO (21 dicembre 2026). Il file intero arriva a pezzi da 1 MiB grezzi (circa 1,4 MB in base64).
+export const videoChunkBytes = 1024 * 1024;
+
+export const loadVideoInfo = defineRpc({
+  name: "video.info",
+  input: z.object({ path: z.string().min(1).max(2048) }),
+  output: z.object({
+    size: z.number(),
+    chunkSize: z.number(),
+    chunks: z.number(),
+    mime: z.string(),
+    durationMs: z.number(),
+    width: z.number(),
+    height: z.number(),
+    hasAudio: z.boolean(),
+    kind: z.enum(["original", "hq"]),
+    key: z.string(),
+    poster: z.string().optional(),
+  }),
+});
+
+export const loadVideoChunk = defineRpc({
+  name: "video.chunk",
+  input: z.object({ path: z.string().min(1).max(2048), index: z.number().int().min(0) }),
+  output: z.object({ data: z.string() }),
+});

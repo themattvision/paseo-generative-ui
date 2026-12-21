@@ -6,8 +6,9 @@ import type { PluginHookContext, PluginServerContext } from "@getpaseo/plugin/se
 import { loadLocalImage, localImagePaths, normalizeImagePath } from "./server/local-images.js";
 import { loadImage } from "./shared/images.js";
 import { loadAudio } from "./shared/audio.js";
-import { loadVideo, loadVideoPoster, localVideoPaths } from "./shared/video.js";
+import { loadVideo, loadVideoChunk, loadVideoInfo, loadVideoPoster, localVideoPaths } from "./shared/video.js";
 import { posterDataUri, prepareVideo, previewDataUri } from "./server/video-previews.js";
+import { videoChunk, videoInfo } from "./server/video-full.js";
 import { authorizeAudioSources, createAudioLoader } from "./server/audio-previews.js";
 import { mcpProgram } from "./server/mcp-program.js";
 import {
@@ -112,6 +113,15 @@ export default function contribute(server: PluginServerContext) {
     } catch (error) {
       return { ok: false, hasAudio: false, clipped: false, message: error instanceof Error ? error.message : "Video not available." };
     }
+  });
+  // RPC del video completo (server/video-full.ts), stessa regola: solo file già registrati da un blocco show_ui.
+  server.handle(loadVideoInfo, async ({ path }) => {
+    if (!imagePaths.has(normalizeImagePath(path))) throw new Error("Video not available.");
+    return videoInfo(path);
+  });
+  server.handle(loadVideoChunk, async ({ path, index }) => {
+    if (!imagePaths.has(normalizeImagePath(path))) throw new Error("Video not available.");
+    return { data: await videoChunk(path, index) };
   });
   const pendingRows = new Map<string, Map<string, ReturnType<typeof generativeUiSchema.parse>>>();
   async function flushPending(agentId: string) {

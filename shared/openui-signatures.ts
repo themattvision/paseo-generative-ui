@@ -246,6 +246,14 @@ export const openUiComponentDefs: { name: string; description: string; props: z.
     }),
   },
   {
+    name: "Video",
+    description: "Full video player for an mp4, mov, m4v or webm file on the Mac (absolute path): original quality when the phone can play it, otherwise a high quality copy, with sound, seek bar and fullscreen. path is the absolute file path, caption an optional line under the player. Use it for videos longer than a few seconds, instead of Image.",
+    props: z.object({
+      path: z.string(),
+      caption: z.string().optional(),
+    }),
+  },
+  {
     name: "ContactCard",
     description: "Compact horizontal contact card with a bordered rectangle: square photo on the left, then name, phone number, an optional status badge and an optional detail line right next to it. Built to be readable on phone and desktop: the name shrinks and wraps by itself when it is long, the card never grows wider than about 460 px. photo is an absolute file path on the computer running the daemon (embedded by the plugin, for example a WhatsApp profile picture saved by get_profile_picture) or an image URL; leave it out to show the initial. Put the action buttons OUTSIDE the card, below it, for example Grid([Button, Button], 2, 0, 8). This is the base component for ANY person or contact (WhatsApp, phone, email, colleague, customer, author): use it whenever you show, propose or mention a person, above all when you ask which recipient to use. For a WELL-KNOWN public figure with no local photo (an author, a founder, a scientist) pass photoSearch with the full name (the plugin finds the photo on Wikipedia), and put a short description in detail (up to three lines); never use photoSearch for private contacts. Do not put a status badge such as chat already started in it; detail is one short line like \"Ultimo messaggio, 20 dic, tuo\" or \"Ultimo messaggio, 18 dic, suo\".",
     props: z.object({

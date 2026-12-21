@@ -70,6 +70,10 @@ assert.deepEqual(localImagePaths(videoOpenUi), ["/tmp/a.png"], "un video non è 
 assert.equal(isVideoPath("/tmp/x.m4v"), true);
 assert.equal(isVideoPath("https://x.test/d.webm?x=1"), true);
 assert.equal(isVideoPath("/tmp/x.png"), false);
+const videoComponentOpenUi = 'root = Col([clip])\nclip = Video("/tmp/clip.mp4", "Didascalia")';
+assert.deepEqual(checkOpenUi(videoComponentOpenUi), { ok: true }, "Video con percorso e didascalia deve passare checkOpenUi");
+assert.deepEqual(localVideoPaths(videoComponentOpenUi), ["/tmp/clip.mp4"], "Video(percorso) registra il file locale");
+assert.equal(checkOpenUi('root = Col([clip])\nclip = Video(42)').ok, false, "Video con un percorso non testo deve essere rifiutato");
 
 const unresolved = 'root = Col([titolo, mancante])\ntitolo = Title("Ciao")';
 const unresolvedCheck = checkOpenUi(unresolved);
