@@ -23,6 +23,7 @@ const newComponents = [
   'root = Col([FlowDiagram([{label: "Piano", detail: "Leggi la bozza"}, {label: "Verifica"}])])',
   'root = Col([WeightedComparison([{label: "Costo", weight: 5}], [{label: "Opzione A", scores: [8]}])])',
   'root = Col([ItemCard("Notion", "Gratis", "App per appunti", "", "4,8/5 · 48 valutazioni", "Nuovo", "success", "https://www.notion.so"), Source("App Store", "https://apps.apple.com", 2), Highlight("In breve", [Text(["Scegli la ", Source("App Store", "https://apps.apple.com"), " giusta"])], "sparkles", "info"), BarList([{label: "A", value: 8.99, highlight: true}], "currency", "EUR", "Prezzi")])',
+  'root = Col([Simulator("Simula i ricavi", [{name: "utenti", label: "Utenti", min: 100, max: 5000, step: 100, value: 1000}, {name: "prezzo", label: "Prezzo", min: 5, max: 50, value: 19, format: "currency"}], "utenti * prezzo * 12", "Ricavi annui", "currency", "EUR", "Stima mensile per 12 mesi", [{label: "Ricavi mensili", formula: "utenti * prezzo", format: "currency"}])])',
 ];
 for (const example of newComponents) assert.deepEqual(checkOpenUi(example), { ok: true }, example);
 

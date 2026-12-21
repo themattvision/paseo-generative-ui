@@ -13,6 +13,7 @@ import { contentRenderers } from "./content.js";
 import { collapsibleRenderers } from "./collapsible.js";
 import { instagramRenderers } from "./instagram.js";
 import { controlRenderers } from "./controls.js";
+import { simulatorRenderers } from "./simulator.js";
 import { lucideName, mediaRenderers } from "./media.js";
 import { contactRenderers } from "./contact.js";
 import { Icon as PaseoIcon, Markdown, copyText, useToast } from "@getpaseo/plugin/client/ui";
@@ -306,7 +307,7 @@ const Chart: Renderer = ({ props }) => {
 };
 
 const renderers: Record<string, Renderer> = {
-  Col, Row, Card, Title, Text: Text_, Caption, Badge, Button, CopyButton, AgentLink, Table, Chart, Audio, Feedback, ...visualRenderers, ...contentRenderers, ...collapsibleRenderers, ...instagramRenderers, ...controlRenderers, ...mediaRenderers, Video: VideoBlock, File: FileBlock, ...contactRenderers, ...richRenderers,
+  Col, Row, Card, Title, Text: Text_, Caption, Badge, Button, CopyButton, AgentLink, Table, Chart, Audio, Feedback, ...visualRenderers, ...contentRenderers, ...collapsibleRenderers, ...instagramRenderers, ...controlRenderers, ...mediaRenderers, Video: VideoBlock, File: FileBlock, ...contactRenderers, ...richRenderers, ...simulatorRenderers,
 };
 
 export const openUiLibrary = createLibrary({

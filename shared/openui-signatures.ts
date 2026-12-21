@@ -417,6 +417,32 @@ export const openUiComponentDefs: { name: string; description: string; props: z.
       lineThrough: z.boolean().optional(),
     }),
   },
+  {
+    name: "Simulator",
+    description: "Interactive calculator, for example revenue with new prices: one slider per input, a big result that updates as the sliders move, optional secondary outputs. formula uses the input names as variables with + - * / % ^, parentheses and min, max, round, floor, ceil, abs. format number, currency or percent; caption at the bottom.",
+    props: z.object({
+      title: z.string(),
+      inputs: z.array(z.object({
+        name: z.string(),
+        label: z.string(),
+        min: z.number(),
+        max: z.number(),
+        step: z.number().optional(),
+        value: z.number(),
+        format: z.enum(["number", "currency", "percent"]).optional(),
+      })),
+      formula: z.string(),
+      resultLabel: z.string(),
+      format: z.enum(["number", "currency", "percent"]).optional(),
+      currency: z.string().optional(),
+      caption: z.string().optional(),
+      outputs: z.array(z.object({
+        label: z.string(),
+        formula: z.string(),
+        format: z.enum(["number", "currency", "percent"]).optional(),
+      })).optional(),
+    }),
+  },
 ];
 
 export type OpenUiComponentName = string;
