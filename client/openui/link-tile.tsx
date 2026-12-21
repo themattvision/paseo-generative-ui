@@ -3,7 +3,7 @@
 // a capo per ogni riga, tutto in fila senza separazione. Ora ogni voce con un Link è un riquadro squircle intero da
 // toccare: icona su un fondo tinto del suo colore, titolo e badge, sotto il testo del link, freccia a destra.
 // Unica eccezione voluta alla regola «niente box» del 19 novembre: qui il riquadro è il pulsante.
-import { createContext, useContext, useRef } from "react";
+import { createContext, useContext, useRef, useState } from "react";
 import { Animated, Pressable, Text, View } from "react-native";
 import { Squircle } from "../ds/squircle.js";
 import { space } from "../ds/tokens.js";
@@ -12,20 +12,25 @@ import { useUi } from "./base.js";
 import { Icon as PaseoIcon } from "./bold-icon.js";
 import { iconColor, iconPalette } from "./media.js";
 
-// Luce di stato nell'angolo in alto a destra (21 dicembre 2026, Matteo: prima «un gradiente vicino alla freccia», poi
-// «si vede che è un cerchio, vorrei come se fosse solo quell'angolo illuminato», con i bordi alto e destro scuri). SINTOMO
-// delle versioni precedenti: cerchio centrato sulla freccia, quindi l'angolo e i due bordi restavano spenti, e la sfocatura
-// CSS sul web svuotava proprio i bordi. Ora il centro della luce è l'angolo stesso: 30 cerchi concentrici con opacità minima
-// si sommano in un gradiente radiale continuo, più forte nell'angolo e lungo i due bordi, che sfuma verso l'interno.
+// Luce di stato sul lato destro del riquadro (21 dicembre 2026, Matteo con due schizzi: prima «un gradiente vicino alla
+// freccia», poi «si vede che è un cerchio», infine la zona da illuminare disegnata dal bordo alto fino in fondo al bordo
+// destro). La luce nasce dall'angolo in alto a destra ed è un'ellisse allungata verso il basso, misurata sul riquadro:
+// larga circa metà riquadro, alta più del riquadro, così prende tutto il bordo destro e sfuma verso il centro.
+// 32 ellissi concentriche con opacità minima si sommano in un gradiente continuo (nessuna libreria di gradienti).
+// TRAPPOLE già viste: cerchio sulla freccia (bordi spenti), pochi cerchi (gradini), blur CSS (svuota i bordi).
 // Solo per i badge con un colore di stato: verde online (success), arancio (warning), rosso (danger).
 const statusTone: Record<string, string> = { success: iconPalette.green, warning: iconPalette.orange, danger: iconPalette.red };
-const RINGS = Array.from({ length: 30 }, (_, index) => 4 + index * 3);
+const STEPS = Array.from({ length: 32 }, (_, index) => (index + 1) / 32);
 function StatusGlow({ color }: { color: string }) {
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  const rx = size.width * 0.55;
+  const stretch = size.width > 0 ? Math.max(1, (size.height * 1.15) / rx) : 1;
   return (
-    <View pointerEvents="none" style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }}>
-      {RINGS.map((radius) => (
-        <View key={radius} style={{ position: "absolute", right: -radius, top: -radius, width: radius * 2, height: radius * 2, borderRadius: radius, backgroundColor: color, opacity: 0.018 }} />
-      ))}
+    <View pointerEvents="none" onLayout={(event) => setSize(event.nativeEvent.layout)} style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }}>
+      {rx > 0 ? STEPS.map((step) => {
+        const radius = rx * step;
+        return <View key={step} style={{ position: "absolute", right: -radius, top: -radius, width: radius * 2, height: radius * 2, borderRadius: radius, backgroundColor: color, opacity: 0.016, transform: [{ scaleY: stretch }] }} />;
+      }) : null}
     </View>
   );
 }
