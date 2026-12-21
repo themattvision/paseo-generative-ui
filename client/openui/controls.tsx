@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Pressable, Text, TextInput, View } from "react-native";
+import { useRef, useState } from "react";
+import { Animated, Pressable, Text, TextInput, View } from "react-native";
 import { Squircle } from "../ds/squircle.js";
 import { look, space } from "../ds/tokens.js";
 import { useUi, type Renderer } from "./base.js";
@@ -141,6 +141,23 @@ const SegmentedControl: Renderer = ({ props }) => {
   );
 };
 
+// Passo −/+ degli slider (21 dicembre 2026, Matteo: «rendili più evidenti che sono pulsanti, ma senza border»).
+// SINTOMO di prima: solo il segno nudo, non sembrava toccabile. Ora tondo pieno, senza bordo, che si schiaccia al tocco.
+export function StepButton({ sign, onPress }: { sign: 1 | -1; onPress: () => void }) {
+  const { theme } = useUi();
+  const scale = useRef(new Animated.Value(1)).current;
+  const springTo = (value: number) => Animated.spring(scale, { toValue: value, useNativeDriver: true, speed: 60, bounciness: value < 1 ? 0 : 10 }).start();
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={sign < 0 ? "Diminuisci" : "Aumenta"} onPressIn={() => springTo(0.9)} onPressOut={() => springTo(1)} onPress={onPress} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
+      <Animated.View style={{ transform: [{ scale }] }}>
+        <Squircle radius={18} style={{ width: 36, height: 36, alignItems: "center", justifyContent: "center", backgroundColor: theme.colors.border }}>
+          <Text style={{ color: theme.colors.foreground, fontSize: 20, lineHeight: 22, fontWeight: "600" }}>{sign < 0 ? "−" : "+"}</Text>
+        </Squircle>
+      </Animated.View>
+    </Pressable>
+  );
+}
+
 // Nessun trascinamento: RN core non ha uno slider. Il valore si regola con i passi −/+ (aree di tocco 44).
 const Slider: Renderer = ({ props }) => {
   const { theme } = useUi();
@@ -153,11 +170,7 @@ const Slider: Renderer = ({ props }) => {
   const fraction = (current - min) / (max - min);
   const unit = String(props.unit ?? "");
   const shown = unit === "$" ? `$${current}` : `${current}${unit}`;
-  const stepButton = (label: string, next: number) => (
-    <Pressable accessibilityRole="button" accessibilityLabel={label === "−" ? "Decrease" : "Increase"} onPress={() => setValue(clamp(next))} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
-      <Text style={{ color: theme.colors.foreground, fontSize: 20, fontWeight: "600" }}>{label}</Text>
-    </Pressable>
-  );
+  const stepButton = (label: string, next: number) => <StepButton sign={label === "−" ? -1 : 1} onPress={() => setValue(clamp(next))} />;
   return (
     <View style={{ width: "100%", gap: space[4] }}>
       <View style={{ flexDirection: "row", justifyContent: "space-between" }}>

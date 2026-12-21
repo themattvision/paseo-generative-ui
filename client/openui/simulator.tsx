@@ -3,6 +3,7 @@ import { Animated, Easing, Pressable, Text, View, type TextStyle } from "react-n
 import { Squircle } from "../ds/squircle.js";
 import { space } from "../ds/tokens.js";
 import { useUi, type Renderer } from "./base.js";
+import { StepButton } from "./controls.js";
 import { evaluateFormula } from "./formula.js";
 import { formatBarValue } from "./rich-cards.js";
 
@@ -37,11 +38,7 @@ function SimulatorSlider({ input, value, currency, onChange }: { input: SimInput
   const { min, max, step } = bounds(input);
   const clamp = (next: number) => Math.min(max, Math.max(min, next));
   const fraction = (value - min) / (max - min);
-  const stepButton = (sign: 1 | -1) => (
-    <Pressable accessibilityRole="button" accessibilityLabel={sign < 0 ? "Diminuisci" : "Aumenta"} onPress={() => onChange(clamp(Number((value + sign * step).toFixed(6))))} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
-      <Text style={{ color: theme.colors.foreground, fontSize: 20, fontWeight: "600" }}>{sign < 0 ? "−" : "+"}</Text>
-    </Pressable>
-  );
+  const stepButton = (sign: 1 | -1) => <StepButton sign={sign} onPress={() => onChange(clamp(Number((value + sign * step).toFixed(6))))} />;
   return (
     <View style={{ width: "100%", gap: space[4] }}>
       <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
