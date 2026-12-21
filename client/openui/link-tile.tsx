@@ -13,11 +13,11 @@ import { Icon as PaseoIcon } from "./bold-icon.js";
 import { iconColor, iconPalette } from "./media.js";
 
 // Alone di stato dietro la freccia (21 dicembre 2026, Matteo: «un gradiente vicino alla freccia che mi fa capire che è
-// online», poi «i cerchi non sono sfocati»). Niente librerie di gradienti nel bundle: 28 cerchi concentrici con opacità
+// online», poi «i cerchi non sono sfocati»). Niente librerie di gradienti nel bundle: 20 cerchi concentrici (raggio fino a circa 50) con opacità
 // minima si sommano in un gradiente radiale continuo, senza gradini visibili; sul web in più una sfocatura CSS.
 // Solo per i badge con un colore di stato: verde online (success), arancio (warning), rosso (danger).
 const statusTone: Record<string, string> = { success: iconPalette.green, warning: iconPalette.orange, danger: iconPalette.red };
-const RINGS = Array.from({ length: 28 }, (_, index) => 6 + index * 4);
+const RINGS = Array.from({ length: 20 }, (_, index) => 4 + index * 2.5);
 function StatusGlow({ color, middle }: { color: string; middle: boolean }) {
   const blur = Platform.OS === "web" ? ({ filter: "blur(10px)" } as object) : null;
   return (
@@ -25,7 +25,7 @@ function StatusGlow({ color, middle }: { color: string; middle: boolean }) {
       {RINGS.map((radius) => (
         <View
           key={radius}
-          style={{ position: "absolute", right: 25 - radius, ...(middle ? { top: "50%", marginTop: -radius } : { top: 25 - radius }), width: radius * 2, height: radius * 2, borderRadius: radius, backgroundColor: color, opacity: 0.02 }}
+          style={{ position: "absolute", right: 25 - radius, ...(middle ? { top: "50%", marginTop: -radius } : { top: 25 - radius }), width: radius * 2, height: radius * 2, borderRadius: radius, backgroundColor: color, opacity: 0.025 }}
         />
       ))}
     </View>
