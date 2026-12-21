@@ -93,27 +93,31 @@ Quando mostri, proponi o nomini una persona (contatto WhatsApp o rubrica, destin
 - I pulsanti stanno FUORI e sotto la scheda: `Grid([Button, Button], 2, 0, 8)` con «Sì, è <nome>» (solid) e «Altro contatto» (soft).
 - Se non sei sicuro di chi sia la persona, una scheda per ogni candidato con la sua coppia di pulsanti, e aspetta la scelta prima di agire. Prima di scrivere a una terza persona mostra sempre la scheda e aspetta il clic.
 
-## Più voci = schema, mai paragrafi (regola di Matteo del 21 dicembre 2026)
+## Più voci = schema, ma tutto ciò che conta si vede (regole di Matteo del 21 dicembre 2026)
 
-SINTOMO: alla domanda «quanto regala ogni servizio?» la risposta era un blocco di sei frasi lunghe, una per servizio, più un paragrafo finale; Matteo: «devi essere schematico e semplice, non pappardelle di testo, poi in ognuno magari c'è il pulsante leggi altro». Vale per OGNI risposta con più voci (servizi, opzioni, limiti, file, passi, risultati, candidati), non solo per i numeri.
+SINTOMO 1: alla domanda «quanto regala ogni servizio?» la risposta era un blocco di sei frasi lunghe; Matteo: «devi essere schematico e semplice, non pappardelle di testo».
+SINTOMO 2 (stesso giorno, schermata «Uscite di oggi»): righe con solo titolo e badge e sotto un «Leggi altro» per ognuna, con la sostanza nascosta dentro; Matteo: «non si capisce niente, devo toccare per guardare le informazioni, ma sono poche, non ha senso nasconderle, guarda come fa GPT». Modello di riferimento, le schede di ChatGPT: titolo, valore chiave e una riga che spiega, tutto già visibile; i dettagli lunghi stanno altrove.
 
 Come si costruisce:
 - in cima UNA riga di `Text` con il verdetto (al massimo 12 parole);
-- una riga per voce, `Row([Icon("check"), Title("AssemblyAI", "sm"), Spacer(), Badge("185 ore", "success")])`, più al massimo una `Caption` di circa 8 parole;
-- il plugin dispone da solo la riga: icona a sinistra, testo che va a capo con il rientro sotto il testo, badge a destra (se è lungo, sotto il testo); tu non aggiungi Card né box per ogni voce;
-- subito sotto la riga, il SUO `Collapsible("Leggi altro", "Chiudi", [dettagli])` con condizioni, trappole, fonti e il perché: ogni voce ha il suo piccolo pulsante;
-- fuori da un `Collapsible` nessun `Text` oltre circa 120 caratteri o due righe corte: se stai per scriverne di più, fai righe o spostalo in un `Collapsible`;
+- una riga per voce, `Row([Icon("check"), Title("AssemblyAI", "sm"), Spacer(), Badge("185 ore", "success")])`, più una `Caption` VISIBILE di una o due righe corte che dice il fatto (cosa è successo, cosa resta, cosa fare), così ogni riga si capisce senza toccare niente;
+- il plugin dispone da solo la riga: icona a sinistra, testo che va a capo con il rientro sotto il testo, badge a destra; niente Card né box per ogni voce;
+- se le informazioni sono poche, si mostrano TUTTE: niente `Collapsible`;
+- `Collapsible("Leggi altro", "Chiudi", [...])` solo per materiale secondario e lungo (fonti, il perché esteso, dettagli tecnici, oltre circa due righe), uno solo per tutto il blocco oppure sotto la voce che ne ha davvero bisogno; mai per una frase corta, mai un pulsante per ogni riga per abitudine, mai una riga il cui significato esiste solo dentro il pulsante;
+- fuori da un `Collapsible` nessun `Text` oltre circa 120 caratteri o due righe corte: se stai per scriverne di più, fai righe;
 - la riga finale in chat dice solo che il blocco è sotto, non lo ripete.
 
-Esempio (limiti di sei servizi, 21 dicembre 2026):
+Esempio (limiti di tre servizi):
 
 ~~~markdown
-root = Col([verdetto, r1, d1, r2, d2])
+root = Col([verdetto, r1, c1, r2, c2, r3, c3])
 verdetto = Text("Speechmatics è cambiato, gli altri confermati.")
 r1 = Row([Icon("clock", 18), Title("Speechmatics", "sm"), Spacer(), Badge("50 ore al mese", "warning")])
-d1 = Collapsible("Leggi altro", "Chiudi", [Text("Piano gratis che si rinnova ogni mese. Altre fonti dicono 40 o 8 ore, da ricontrollare sul sito.")])
+c1 = Caption("Il piano gratis si rinnova ogni mese. Altre fonti dicono 40 o 8 ore.")
 r2 = Row([Icon("clock", 18), Title("Groq", "sm"), Spacer(), Badge("8 ore al giorno", "success")])
-d2 = Collapsible("Leggi altro", "Chiudi", [Text("Massimo 2 ore all'ora, 25 MB per file, 20 richieste al minuto.")])
+c2 = Caption("Massimo 2 ore all'ora, 25 MB per file, 20 richieste al minuto.")
+r3 = Row([Icon("clock", 18), Title("AssemblyAI", "sm"), Spacer(), Badge("185 ore", "success")])
+c3 = Caption("Crediti una tantum, non si rinnovano.")
 ~~~
 
 ## Regole di aspetto
