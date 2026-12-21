@@ -44,6 +44,11 @@ const Col: Renderer = ({ props, renderNode }) => {
 
 // Voce con icona, testo e badge: icona a sinistra, testo che va a capo con il rientro sotto il testo (non sotto l'icona),
 // badge a destra allineato alla prima riga; un badge lungo sul telefono scende sotto il testo, dentro la stessa colonna.
+// Icona allineata al titolo (21 dicembre 2026, Matteo dal telefono: «icone e titoletto non sono allineati»). SINTOMO:
+// l'icona stava 2 pt più in alto del testo. La scatola è alta come la riga del titolo (26) e scende di 2 pt, così il
+// centro dell'icona cade sul centro ottico delle lettere minuscole e non sul centro geometrico della riga.
+const iconBox = { height: 26, paddingTop: 2, justifyContent: "center" } as const;
+
 const ItemRow: Renderer = ({ props, renderNode }) => {
   const { compact } = useUi();
   const { theme } = useUi();
@@ -63,7 +68,7 @@ const ItemRow: Renderer = ({ props, renderNode }) => {
   const [head, ...rest] = layout.body;
   return (
     <View style={{ width: "100%", flexDirection: "row", alignItems: "flex-start", gap: gapOf(props.gap, space[12]), paddingVertical: space[8] }}>
-      {layout.leading.map((child, index) => <View key={index} style={{ minHeight: 24, justifyContent: "center" }}>{renderNode(child)}</View>)}
+      {layout.leading.map((child, index) => <View key={index} style={iconBox}>{renderNode(child)}</View>)}
       <View style={{ flex: 1, minWidth: 0, gap: space[4] }}>
         <View style={{ width: "100%", flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: space[8], rowGap: space[4] }}>
           {head ? <View style={{ flexShrink: 1 }}>{body(head)}</View> : null}
@@ -71,7 +76,7 @@ const ItemRow: Renderer = ({ props, renderNode }) => {
         </View>
         {rest.map((child, index) => <View key={index} style={{ width: "100%" }}>{body(child)}</View>)}
       </View>
-      {icons.map((child, index) => <View key={index} style={{ minHeight: 24, justifyContent: "center" }}>{renderNode(child)}</View>)}
+      {icons.map((child, index) => <View key={index} style={iconBox}>{renderNode(child)}</View>)}
     </View>
   );
 };
