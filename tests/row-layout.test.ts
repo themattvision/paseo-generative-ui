@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { insertItemDividers, mergeItemText, rowItemLayout } from "../client/openui/row-layout.js";
+import { groupLinkTiles, insertItemDividers, mergeItemText, rowItemLayout } from "../client/openui/row-layout.js";
 
 const n = (typeName: string, props: Record<string, unknown> = {}) => ({ typeName, props });
 
@@ -57,4 +57,13 @@ console.log("row-layout tests passed");
   assert.ok(withLink);
   assert.equal(withLink.body.length, 2);
   assert.equal(withLink.trailing.length, 1);
+}
+
+// Tre voci con link di fila diventano una griglia; una voce con link da sola resta normale.
+{
+  const tile = n("Row", { children: [n("Icon"), n("Title"), n("Link")] });
+  const pieces = groupLinkTiles([n("Title"), tile, tile, tile, n("Text"), tile], false) as Array<{ grid?: unknown[] }>;
+  assert.equal(pieces.length, 4);
+  assert.equal(pieces[1].grid?.length, 3);
+  assert.equal(pieces[3].grid, undefined);
 }

@@ -3,7 +3,7 @@
 // a capo per ogni riga, tutto in fila senza separazione. Ora ogni voce con un Link è un riquadro squircle intero da
 // toccare: icona su un fondo tinto del suo colore, titolo e badge, sotto il testo del link, freccia a destra.
 // Unica eccezione voluta alla regola «niente box» del 19 novembre: qui il riquadro è il pulsante.
-import { useRef } from "react";
+import { createContext, useContext, useRef } from "react";
 import { Animated, Pressable, Text, View } from "react-native";
 import { Squircle } from "../ds/squircle.js";
 import { space } from "../ds/tokens.js";
@@ -11,6 +11,9 @@ import { openExternal } from "../web.js";
 import { useUi } from "./base.js";
 import { Icon as PaseoIcon } from "./bold-icon.js";
 import { iconColor } from "./media.js";
+
+// Dentro una griglia il riquadro si dispone in verticale (icona e freccia in alto, testi sotto) e riempie l'altezza della riga.
+export const TileGridContext = createContext(false);
 
 type Node = { typeName?: string; props?: Record<string, unknown> };
 
@@ -26,8 +29,33 @@ export function LinkTile({ leading, body, badges }: { leading: unknown[]; body: 
   const tone = iconColor(iconName, icon?.props?.color);
   const scale = useRef(new Animated.Value(1)).current;
   const springTo = (value: number) => Animated.spring(scale, { toValue: value, useNativeDriver: true, speed: 60, bounciness: value < 1 ? 0 : 8 }).start();
+  const inGrid = useContext(TileGridContext);
+  const onPress = () => { if (/^https?:\/\//i.test(url)) void openExternal(url); };
+  if (inGrid) {
+    // Angoli continui (squircle nativo su iOS) con una View semplice: lo Squircle a clip non si allunga in altezza.
+    return (
+      <Pressable accessibilityRole="link" onPressIn={() => springTo(0.97)} onPressOut={() => springTo(1)} onPress={onPress} style={{ flex: 1 }}>
+        <Animated.View style={{ flex: 1, transform: [{ scale }], backgroundColor: theme.colors.surface1, borderRadius: 20, borderCurve: "continuous", padding: space[16], gap: space[12] }}>
+          <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between" }}>
+            <View style={{ width: 40, height: 40, borderRadius: 12, borderCurve: "continuous", alignItems: "center", justifyContent: "center", backgroundColor: `${tone}26` }}>
+              <PaseoIcon name={iconName} size={22} color={tone} />
+            </View>
+            <PaseoIcon name="arrow-up-right" size={18} color={theme.colors.foregroundMuted} />
+          </View>
+          <View style={{ gap: space[4] }}>
+            <Text style={{ color: theme.colors.foreground, fontSize: 16, lineHeight: 22, fontWeight: "600" }}>{String(title?.props?.text ?? "")}</Text>
+            {notes.map((node, index) => <Text key={index} style={{ color: theme.colors.foregroundMuted, fontSize: 14, lineHeight: 20 }}>{String(node.props?.text ?? "")}</Text>)}
+          </View>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space[8], marginTop: "auto" }}>
+            {badges}
+            {link ? <Text style={{ color: tone, fontSize: 14, lineHeight: 20, fontWeight: "600" }}>{String(link.props?.text ?? "Apri")}</Text> : null}
+          </View>
+        </Animated.View>
+      </Pressable>
+    );
+  }
   return (
-    <Pressable accessibilityRole="link" onPressIn={() => springTo(0.97)} onPressOut={() => springTo(1)} onPress={() => { if (/^https?:\/\//i.test(url)) void openExternal(url); }} style={{ width: "100%" }}>
+    <Pressable accessibilityRole="link" onPressIn={() => springTo(0.97)} onPressOut={() => springTo(1)} onPress={onPress} style={{ width: "100%" }}>
       <Animated.View style={{ transform: [{ scale }] }}>
         <Squircle radius={20} style={{ backgroundColor: theme.colors.surface1, padding: space[16] }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: space[12] }}>

@@ -74,3 +74,24 @@ export function insertItemDividers(children: unknown): unknown {
   });
   return out;
 }
+
+// Riquadri con link in griglia (21 dicembre 2026, Matteo: «anziché uno sotto l'altro mettili a griglia»). Due o più voci con
+// Link di fila in una Col diventano un gruppo { grid: [...] } che la Col dispone su due colonne; il resto resta com'è.
+export function groupLinkTiles(children: unknown, compact: boolean): unknown[] {
+  if (!Array.isArray(children)) return [children];
+  const isTile = (node: unknown) => {
+    const row = node as { typeName?: string; props?: Record<string, unknown> };
+    if (row?.typeName !== "Row") return false;
+    const layout = rowItemLayout(row.props?.children, compact);
+    return !!layout && layout.body.some((child) => typeOf(child) === "Link");
+  };
+  const out: unknown[] = [];
+  let run: unknown[] = [];
+  const flush = () => { if (run.length >= 2) out.push({ grid: run }); else out.push(...run); run = []; };
+  for (const node of children) {
+    if (isTile(node)) run.push(node);
+    else { flush(); out.push(node); }
+  }
+  flush();
+  return out;
+}

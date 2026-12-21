@@ -1,13 +1,13 @@
-import { useRef } from "react";
+import { Fragment, useRef } from "react";
 import { Animated, Pressable, Text, View } from "react-native";
 import { rememberPressedLabel } from "../pressed.js";
 import { createLibrary, defineComponent, useTriggerAction } from "./react-lang";
 import { openUiComponentDefs } from "../../shared/openui-signatures.js";
 import { Squircle } from "../ds/squircle.js";
 import { space, look } from "../ds/tokens.js";
-import { insertItemDividers, mergeItemText, rowItemLayout } from "./row-layout.js";
+import { groupLinkTiles, insertItemDividers, mergeItemText, rowItemLayout } from "./row-layout.js";
 import { Badge } from "./badge.js";
-import { LinkTile } from "./link-tile.js";
+import { LinkTile, TileGridContext } from "./link-tile.js";
 import { richRenderers } from "./rich-cards.js";
 import { OpenUiContext, useUi, type Renderer } from "./base.js";
 import { contentRenderers } from "./content.js";
@@ -38,7 +38,24 @@ const Col: Renderer = ({ props, renderNode }) => {
   const { compact } = useUi();
   return (
     <View style={{ width: "100%", gap: gapOf(props.gap, compact ? space[8] : space[16]), alignItems: alignMap[props.align as keyof typeof alignMap] ?? "stretch" }}>
-      {renderNode(insertItemDividers(mergeItemText(props.children, compact)))}
+      {groupLinkTiles(insertItemDividers(mergeItemText(props.children, compact)), compact).map((piece, index) => {
+        const grid = (piece as { grid?: unknown[] })?.grid;
+        if (!grid) return <Fragment key={index}>{renderNode(piece)}</Fragment>;
+        // Due colonne con righe di pari altezza; un riquadro dispari resta da solo a mezza larghezza.
+        const pairs = Array.from({ length: Math.ceil(grid.length / 2) }, (_, row) => grid.slice(row * 2, row * 2 + 2));
+        return (
+          <TileGridContext.Provider key={index} value={true}>
+            <View style={{ width: "100%", gap: space[12] }}>
+              {pairs.map((pair, row) => (
+                <View key={row} style={{ flexDirection: "row", gap: space[12], alignItems: "stretch" }}>
+                  {pair.map((tile, cell) => <View key={cell} style={{ flex: 1 }}>{renderNode(tile)}</View>)}
+                  {pair.length === 1 ? <View style={{ flex: 1 }} /> : null}
+                </View>
+              ))}
+            </View>
+          </TileGridContext.Provider>
+        );
+      })}
     </View>
   );
 };
