@@ -50,3 +50,11 @@ assert.deepEqual((insertItemDividers([card("A"), card("B"), n("Text"), card("C")
 assert.deepEqual(insertItemDividers([card("A"), n("Text"), card("B")]), [card("A"), n("Text"), card("B")]);
 assert.equal(insertItemDividers("testo"), "testo");
 console.log("row-layout tests passed");
+
+// Voce con link: icona, titolo, badge e link restano una voce, il link sotto il titolo.
+{
+  const withLink = rowItemLayout([n("Icon"), n("Title"), n("Badge", { text: "Online" }), n("Link")], true);
+  assert.ok(withLink);
+  assert.equal(withLink.body.length, 2);
+  assert.equal(withLink.trailing.length, 1);
+}

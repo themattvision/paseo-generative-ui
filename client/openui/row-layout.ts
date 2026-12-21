@@ -16,7 +16,9 @@ export type RowItemLayout = {
   trailingBelow: boolean;
 };
 
-const textTypes = ["Title", "Text", "Caption"];
+// Link conta come testo (21 dicembre 2026, SINTOMO dal telefono: Row([Icon, Title, Badge, Link]) cadeva nella riga generica,
+// titolo enorme, badge storto e link a capo a caso): ora resta una voce e il link va sotto il titolo.
+const textTypes = ["Title", "Text", "Caption", "Link"];
 const sideTypes = ["Icon", "Badge", "Spacer"];
 const typeOf = (node: RowNode) => (typeof node === "object" && node !== null ? node.typeName ?? "" : "");
 
