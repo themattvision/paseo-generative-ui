@@ -62,7 +62,7 @@ export function LinkTile({ leading, body, badges, status }: { leading: unknown[]
             <View style={{ width: 40, height: 40, borderRadius: 12, borderCurve: "continuous", alignItems: "center", justifyContent: "center", backgroundColor: `${tone}26` }}>
               <PaseoIcon name={iconName} size={22} color={tone} />
             </View>
-            <PaseoIcon name="arrow-up-right" size={18} color={theme.colors.foregroundMuted} />
+            <PaseoIcon name="arrow-up-right" size={18} color={theme.colors.foreground} />
           </View>
           <View style={{ gap: space[4] }}>
             <Text style={{ color: theme.colors.foreground, fontSize: 16, lineHeight: 22, fontWeight: "600" }}>{String(title?.props?.text ?? "")}</Text>
@@ -95,7 +95,7 @@ export function LinkTile({ leading, body, badges, status }: { leading: unknown[]
               {notes.map((node, index) => <Text key={index} style={{ color: theme.colors.foregroundMuted, fontSize: 14, lineHeight: 20 }}>{String(node.props?.text ?? "")}</Text>)}
               {link ? <Text style={{ color: tone, fontSize: 14, lineHeight: 20, fontWeight: "600" }}>{String(link.props?.text ?? "Apri")}</Text> : null}
             </View>
-            <PaseoIcon name="arrow-up-right" size={18} color={theme.colors.foregroundMuted} />
+            <PaseoIcon name="arrow-up-right" size={18} color={theme.colors.foreground} />
           </View>
         </Squircle>
       </Animated.View>
