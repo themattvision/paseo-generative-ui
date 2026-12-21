@@ -7,6 +7,7 @@ import { Squircle } from "../ds/squircle.js";
 import { space, look } from "../ds/tokens.js";
 import { insertItemDividers, mergeItemText, rowItemLayout } from "./row-layout.js";
 import { Badge } from "./badge.js";
+import { LinkTile } from "./link-tile.js";
 import { richRenderers } from "./rich-cards.js";
 import { OpenUiContext, useUi, type Renderer } from "./base.js";
 import { contentRenderers } from "./content.js";
@@ -65,6 +66,8 @@ const ItemRow: Renderer = ({ props, renderNode }) => {
   // Il badge sta subito dopo il titolo (mai lontano a destra, SINTOMO 21 dicembre 2026: «pillola lontanissima da ciò a cui si riferisce»);
   // le icone dopo il testo restano a destra.
   const icons = layout.trailing.filter((child) => (child as { typeName?: string })?.typeName !== "Badge");
+  // Una voce con un Link diventa un riquadro toccabile (vedi link-tile.tsx).
+  if (layout.body.some((child) => (child as { typeName?: string })?.typeName === "Link")) return <LinkTile leading={layout.leading} body={layout.body} badges={badges} />;
   const [head, ...rest] = layout.body;
   return (
     <View style={{ width: "100%", flexDirection: "row", alignItems: "flex-start", gap: gapOf(props.gap, space[12]), paddingVertical: space[8] }}>
