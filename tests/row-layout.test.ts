@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { rowItemLayout } from "../client/openui/row-layout.js";
+import { mergeItemText, rowItemLayout } from "../client/openui/row-layout.js";
 
 const n = (typeName: string, props: Record<string, unknown> = {}) => ({ typeName, props });
 
@@ -33,3 +33,13 @@ assert.equal(rowItemLayout([n("Title"), n("Icon"), n("Caption")], true), null);
 assert.equal(rowItemLayout("testo", true), null);
 
 console.log("row-layout: ok");
+
+// Text fratello dopo una voce con il solo titolo: entra nella voce; dopo una voce che ha già il testo resta fuori.
+{
+  const row = n("Row", { children: [n("Icon"), n("Title"), n("Badge", { text: "Uno" })] });
+  const merged = mergeItemText([row, n("Text"), row, n("Caption"), n("Text")], false) as Array<{ props: { children: unknown[] } }>;
+  assert.equal(merged.length, 3);
+  assert.equal(merged[0].props.children.length, 4);
+  const full = n("Row", { children: [n("Icon"), n("Title"), n("Caption")] });
+  assert.equal((mergeItemText([full, n("Text")], false) as unknown[]).length, 2);
+}

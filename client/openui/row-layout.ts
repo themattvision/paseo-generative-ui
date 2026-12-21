@@ -41,3 +41,21 @@ export function rowItemLayout(children: unknown, compact: boolean): RowItemLayou
   const longBadge = trailing.some((node) => typeOf(node) === "Badge" && String((node as { props?: Record<string, unknown> }).props?.text ?? "").length > 14);
   return { leading, body, trailing, trailingBelow: compact && longBadge };
 }
+
+// Testo sotto la voce (21 dicembre 2026, Matteo: «i testi sono più vicini a quello sotto che a quello sopra»). SINTOMO: in una Col
+// gli agenti scrivono Row([Icon, Title, Badge]) e poi un Text fratello; il gap della Col lo staccava dal suo titolo quanto dalla
+// voce dopo. Un Text o Caption subito dopo una voce con il solo titolo entra nella voce: sta vicino al titolo, con il rientro.
+export function mergeItemText(children: unknown, compact: boolean): unknown {
+  if (!Array.isArray(children)) return children;
+  const out: unknown[] = [];
+  for (let i = 0; i < children.length; i++) {
+    const node = children[i] as { typeName?: string; props?: Record<string, unknown> };
+    const next = children[i + 1] as RowNode;
+    const layout = typeOf(node as RowNode) === "Row" ? rowItemLayout(node.props?.children, compact) : null;
+    if (layout && layout.body.length === 1 && typeOf(layout.body[0]) === "Title" && ["Text", "Caption"].includes(typeOf(next))) {
+      out.push({ ...node, props: { ...node.props, children: [...(node.props!.children as unknown[]), next] } });
+      i++;
+    } else out.push(node);
+  }
+  return out;
+}

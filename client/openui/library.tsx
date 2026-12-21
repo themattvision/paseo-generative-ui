@@ -5,7 +5,7 @@ import { createLibrary, defineComponent, useTriggerAction } from "./react-lang";
 import { openUiComponentDefs } from "../../shared/openui-signatures.js";
 import { Squircle } from "../ds/squircle.js";
 import { space, look } from "../ds/tokens.js";
-import { rowItemLayout } from "./row-layout.js";
+import { mergeItemText, rowItemLayout } from "./row-layout.js";
 import { OpenUiContext, useUi, type Renderer } from "./base.js";
 import { contentRenderers } from "./content.js";
 import { collapsibleRenderers } from "./collapsible.js";
@@ -28,11 +28,14 @@ export { OpenUiContext };
 const alignMap = { start: "flex-start", center: "center", end: "flex-end", stretch: "stretch" } as const;
 const gapOf = (value: number | undefined, fallback: number) => (value ?? fallback) as number;
 
-const Col: Renderer = ({ props, renderNode }) => (
-  <View style={{ width: "100%", gap: gapOf(props.gap, useUi().compact ? space[8] : space[16]), alignItems: alignMap[props.align as keyof typeof alignMap] ?? "stretch" }}>
-    {renderNode(props.children)}
-  </View>
-);
+const Col: Renderer = ({ props, renderNode }) => {
+  const { compact } = useUi();
+  return (
+    <View style={{ width: "100%", gap: gapOf(props.gap, compact ? space[8] : space[16]), alignItems: alignMap[props.align as keyof typeof alignMap] ?? "stretch" }}>
+      {renderNode(mergeItemText(props.children, compact))}
+    </View>
+  );
+};
 
 // Voce con icona, testo e badge: icona a sinistra, testo che va a capo con il rientro sotto il testo (non sotto l'icona),
 // badge a destra allineato alla prima riga; un badge lungo sul telefono scende sotto il testo, dentro la stessa colonna.
