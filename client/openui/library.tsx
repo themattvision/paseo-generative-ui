@@ -125,7 +125,7 @@ const Text_: Renderer = ({ props, renderNode }) => {
 
 const Caption: Renderer = ({ props }) => {
   const context = useUi();
-  return <Text selectable style={{ color: context.theme.colors.foregroundMuted, fontSize: 12, lineHeight: 17 }}><LinkedText>{String(props.text ?? "")}</LinkedText></Text>;
+  return <Text selectable style={{ color: context.theme.colors.foreground, opacity: 0.72, fontSize: 15, lineHeight: 22 }}><LinkedText>{String(props.text ?? "")}</LinkedText></Text>;
 };
 
 const badgeTone: Record<string, string> = {
