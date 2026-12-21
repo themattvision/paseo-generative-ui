@@ -4,6 +4,7 @@ import { Icon as PaseoIcon } from "@getpaseo/plugin/client/ui";
 import { useRpc } from "@getpaseo/plugin/client";
 import { loadVideoChunk, loadVideoInfo } from "../../shared/video.js";
 import { getFinaleVideoV2, type FinaleVideoStatus, type FinaleVideoV2 } from "../finale-video.js";
+import { RefImage } from "./local-image.js";
 import { Squircle } from "../ds/squircle.js";
 import { look, space } from "../ds/tokens.js";
 import { radiusOf, useUi, type Renderer } from "./base.js";
@@ -254,7 +255,8 @@ export function VideoPlayer({ path, caption, props }: { path: string; caption?: 
   const frame = (
     <Squircle radius={radiusOf(props.radius, 16)} style={{ backgroundColor: "#000" }}>
       <View style={{ width: "100%", aspectRatio: ratio, alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
-        {poster && !showInline ? <Image source={{ uri: poster }} resizeMode="contain" style={{ position: "absolute", width: "100%", height: "100%" }} /> : null}
+        {noBridge && !showInline ? <RefImage src={path} resizeMode="contain" style={{ position: "absolute", width: "100%", height: "100%" }} /> : null}
+        {poster && !showInline && !noBridge ? <Image source={{ uri: poster }} resizeMode="contain" style={{ position: "absolute", width: "100%", height: "100%" }} /> : null}
         {showInline && web ? createElement("video", {
           src: source,
           controls: true,
@@ -290,7 +292,7 @@ export function VideoPlayer({ path, caption, props }: { path: string; caption?: 
             ) : null}
             {info && phase === "idle" && noBridge ? (
               <View style={{ paddingHorizontal: space[12], paddingVertical: space[8], borderRadius: 999, backgroundColor: "rgba(20,20,26,0.72)" }}>
-                <Text style={{ color: "#ffffff", fontSize: 12, textAlign: "center" }}>Per guardare questo video serve l'ultima versione di Finale</Text>
+                <Text style={{ color: "#ffffff", fontSize: 12, textAlign: "center" }}>Anteprima in loop. Il video intero si guarda sul computer o in Finale</Text>
               </View>
             ) : null}
             {phase === "loading" ? (
