@@ -48,15 +48,22 @@ const ItemRow: Renderer = ({ props, renderNode }) => {
     const size = node.props?.size === "md" ? 18 : 16;
     return <Text selectable style={{ color: theme.colors.foreground, fontSize: size, lineHeight: Math.round(size * 1.5), fontWeight: "500" }}>{String(node.props?.text ?? "")}</Text>;
   };
-  const badges = layout.trailing.map((child, index) => <View key={index} style={{ alignSelf: "flex-start" }}>{renderNode(child)}</View>);
+  const badges = layout.trailing.filter((child) => (child as { typeName?: string })?.typeName === "Badge").map((child, index) => <View key={index}>{renderNode(child)}</View>);
+  // Il badge sta subito dopo il titolo (mai lontano a destra, SINTOMO 21 dicembre 2026: «pillola lontanissima da ciò a cui si riferisce»);
+  // le icone dopo il testo restano a destra.
+  const icons = layout.trailing.filter((child) => (child as { typeName?: string })?.typeName !== "Badge");
+  const [head, ...rest] = layout.body;
   return (
     <View style={{ width: "100%", flexDirection: "row", alignItems: "flex-start", gap: gapOf(props.gap, space[12]), paddingVertical: space[8] }}>
       {layout.leading.map((child, index) => <View key={index} style={{ minHeight: 24, justifyContent: "center" }}>{renderNode(child)}</View>)}
       <View style={{ flex: 1, minWidth: 0, gap: space[4] }}>
-        {layout.body.map((child, index) => <View key={index} style={{ width: "100%" }}>{body(child)}</View>)}
-        {layout.trailingBelow ? <View style={{ flexDirection: "row", gap: space[8] }}>{badges}</View> : null}
+        <View style={{ width: "100%", flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: space[8], rowGap: space[4] }}>
+          {head ? <View style={{ flexShrink: 1 }}>{body(head)}</View> : null}
+          {badges}
+        </View>
+        {rest.map((child, index) => <View key={index} style={{ width: "100%" }}>{body(child)}</View>)}
       </View>
-      {layout.trailingBelow ? null : badges.map((badge, index) => <View key={index} style={{ minHeight: 24, justifyContent: "center" }}>{badge}</View>)}
+      {icons.map((child, index) => <View key={index} style={{ minHeight: 24, justifyContent: "center" }}>{renderNode(child)}</View>)}
     </View>
   );
 };
@@ -125,7 +132,7 @@ const Text_: Renderer = ({ props, renderNode }) => {
 
 const Caption: Renderer = ({ props }) => {
   const context = useUi();
-  return <Text selectable style={{ color: context.theme.colors.foreground, opacity: 0.72, fontSize: 15, lineHeight: 22 }}><LinkedText>{String(props.text ?? "")}</LinkedText></Text>;
+  return <Text selectable style={{ color: context.theme.colors.foreground, opacity: 0.85, fontSize: 15, lineHeight: 22 }}><LinkedText>{String(props.text ?? "")}</LinkedText></Text>;
 };
 
 const badgeTone: Record<string, string> = {

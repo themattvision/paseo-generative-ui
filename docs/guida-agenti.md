@@ -100,7 +100,7 @@ SINTOMO 2 (stesso giorno, schermata «Uscite di oggi»): righe con solo titolo e
 
 Come si costruisce:
 - in cima UNA riga di `Text` con il verdetto (al massimo 12 parole);
-- una riga per voce, `Row([Icon("check"), Title("AssemblyAI", "sm"), Spacer(), Badge("185 ore", "success")])`, più una `Caption` VISIBILE di una o due righe corte che dice il fatto (cosa è successo, cosa resta, cosa fare), così ogni riga si capisce senza toccare niente;
+- una riga per voce, UN solo `Row([Icon("check"), Title("AssemblyAI", "sm"), Caption("Crediti una tantum, non si rinnovano."), Badge("185 ore", "success")])`: la `Caption` sta DENTRO la Row (così si allinea sotto il titolo, non sotto l'icona), è VISIBILE, di una o due righe corte, e dice il fatto (cosa è successo, cosa resta, cosa fare); niente `Spacer`, il badge compare subito dopo il titolo (mai lontano a destra: SINTOMO 21 dicembre 2026, «pillola lontanissima da ciò a cui si riferisce»);
 - il plugin dispone da solo la riga: icona a sinistra, testo che va a capo con il rientro sotto il testo, badge a destra; niente Card né box per ogni voce;
 - se le informazioni sono poche, si mostrano TUTTE: niente `Collapsible`;
 - `Collapsible("Leggi altro", "Chiudi", [...])` solo per materiale secondario e lungo (fonti, il perché esteso, dettagli tecnici, oltre circa due righe), uno solo per tutto il blocco oppure sotto la voce che ne ha davvero bisogno; mai per una frase corta, mai un pulsante per ogni riga per abitudine, mai una riga il cui significato esiste solo dentro il pulsante;
@@ -110,14 +110,11 @@ Come si costruisce:
 Esempio (limiti di tre servizi):
 
 ~~~markdown
-root = Col([verdetto, r1, c1, r2, c2, r3, c3])
+root = Col([verdetto, r1, r2, r3])
 verdetto = Text("Speechmatics è cambiato, gli altri confermati.")
-r1 = Row([Icon("clock", 18), Title("Speechmatics", "sm"), Spacer(), Badge("50 ore al mese", "warning")])
-c1 = Caption("Il piano gratis si rinnova ogni mese. Altre fonti dicono 40 o 8 ore.")
-r2 = Row([Icon("clock", 18), Title("Groq", "sm"), Spacer(), Badge("8 ore al giorno", "success")])
-c2 = Caption("Massimo 2 ore all'ora, 25 MB per file, 20 richieste al minuto.")
-r3 = Row([Icon("clock", 18), Title("AssemblyAI", "sm"), Spacer(), Badge("185 ore", "success")])
-c3 = Caption("Crediti una tantum, non si rinnovano.")
+r1 = Row([Icon("clock", 18), Title("Speechmatics", "sm"), Caption("Il piano gratis si rinnova ogni mese. Altre fonti dicono 40 o 8 ore."), Badge("50 ore al mese", "warning")])
+r2 = Row([Icon("clock", 18), Title("Groq", "sm"), Caption("Massimo 2 ore all'ora, 25 MB per file, 20 richieste al minuto."), Badge("8 ore al giorno", "success")])
+r3 = Row([Icon("clock", 18), Title("AssemblyAI", "sm"), Caption("Crediti una tantum, non si rinnovano."), Badge("185 ore", "success")])
 ~~~
 
 ## Regole di aspetto
