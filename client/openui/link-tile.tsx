@@ -3,7 +3,7 @@
 // a capo per ogni riga, tutto in fila senza separazione. Ora ogni voce con un Link è un riquadro squircle intero da
 // toccare: icona su un fondo tinto del suo colore, titolo e badge, sotto il testo del link, freccia a destra.
 // Unica eccezione voluta alla regola «niente box» del 19 novembre: qui il riquadro è il pulsante.
-import { createContext, useContext, useRef, useState } from "react";
+import { createContext, useContext, useRef } from "react";
 import { Animated, Pressable, Text, View } from "react-native";
 import { Squircle } from "../ds/squircle.js";
 import { space } from "../ds/tokens.js";
@@ -12,25 +12,21 @@ import { useUi } from "./base.js";
 import { Icon as PaseoIcon } from "./bold-icon.js";
 import { iconColor, iconPalette } from "./media.js";
 
-// Luce di stato sul lato destro del riquadro (21 dicembre 2026, Matteo con due schizzi: prima «un gradiente vicino alla
-// freccia», poi «si vede che è un cerchio», infine la zona da illuminare disegnata dal bordo alto fino in fondo al bordo
-// destro). La luce nasce dall'angolo in alto a destra ed è un'ellisse allungata verso il basso, misurata sul riquadro:
-// larga circa metà riquadro, alta più del riquadro, così prende tutto il bordo destro e sfuma verso il centro.
-// 32 ellissi concentriche con opacità minima si sommano in un gradiente continuo (nessuna libreria di gradienti).
-// TRAPPOLE già viste: cerchio sulla freccia (bordi spenti), pochi cerchi (gradini), blur CSS (svuota i bordi).
+// Luce di stato nell'angolo in alto a destra, «cerchio al contrario» (22 dicembre 2026, schizzo di Matteo). Il bordo della luce
+// è CONCAVO: piena nell'angolo, si assottiglia lungo il bordo alto e quello destro. Il centro del gradiente sta quindi
+// all'interno del riquadro, nel vertice opposto di un quadrato GLOW, e si colora solo ciò che è FUORI dal cerchio.
+// Senza librerie di gradienti: anelli con il buco trasparente e bordo spesso, sempre più larghi, che si sommano.
 // Solo per i badge con un colore di stato: verde online (success), arancio (warning), rosso (danger).
 const statusTone: Record<string, string> = { success: iconPalette.green, warning: iconPalette.orange, danger: iconPalette.red };
-const STEPS = Array.from({ length: 32 }, (_, index) => (index + 1) / 32);
+const GLOW = 132;
+const HOLES = Array.from({ length: 40 }, (_, index) => GLOW + GLOW * (Math.SQRT2 - 1) * (index / 40) ** 0.9);
 function StatusGlow({ color }: { color: string }) {
-  const [size, setSize] = useState({ width: 0, height: 0 });
-  const rx = size.width * 0.55;
-  const stretch = size.width > 0 ? Math.max(1, (size.height * 1.15) / rx) : 1;
   return (
-    <View pointerEvents="none" onLayout={(event) => setSize(event.nativeEvent.layout)} style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }}>
-      {rx > 0 ? STEPS.map((step) => {
-        const radius = rx * step;
-        return <View key={step} style={{ position: "absolute", right: -radius, top: -radius, width: radius * 2, height: radius * 2, borderRadius: radius, backgroundColor: color, opacity: 0.016, transform: [{ scaleY: stretch }] }} />;
-      }) : null}
+    <View pointerEvents="none" style={{ position: "absolute", top: 0, right: 0, width: GLOW, height: GLOW, overflow: "hidden" }}>
+      {HOLES.map((hole) => {
+        const outer = hole + GLOW;
+        return <View key={hole} style={{ position: "absolute", left: -outer, top: GLOW - outer, width: outer * 2, height: outer * 2, borderRadius: outer, borderWidth: GLOW, borderColor: color, opacity: 0.024 }} />;
+      })}
     </View>
   );
 }
