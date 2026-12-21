@@ -12,3 +12,12 @@ export const iconKey = (name: string): string =>
     .replace(/([a-z])(\d)/g, "$1-$2")
     .replace(/[_\s]+/g, "-")
     .toLowerCase();
+
+const BOLD_STROKE = "2.2";
+
+/** Rende lo SVG di Iconify pronto per l'host: dimensione, colore pieno e tratto bold. Funzione pura, provata nei test. */
+export function prepareSvg(svg: string, color: string | undefined, size: number): string {
+  let out = svg.replace(/width="1em" height="1em"/, `width="${size}" height="${size}"`).replace(/stroke-width="1\.5"/g, `stroke-width="${BOLD_STROKE}"`);
+  if (color) out = out.replace(/currentColor/g, color);
+  return out;
+}

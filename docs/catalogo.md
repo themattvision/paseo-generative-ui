@@ -112,7 +112,7 @@ Un form contiene campi e un submit. I tipi disponibili sono `input` (`text`, `nu
 
 ## icon
 
-Nota (Icon): `Icon(name, size?)` disegna l'icona con il nome Lucide (kebab, es. `check`, `map-pin`). Le icone sono Phosphor peso Bold, SVG inline in `client/openui/bold-icons.generated.ts`; un nome senza equivalente ricade sulla Lucide dell'host. Il colore è quello del tema del plugin. Per aggiungerne una: `npm run icons` dopo aver aggiunto la riga in `scripts/generate-bold-icons.ts`.
+Nota (Icon): `Icon(name, size?, color?)` con il nome Lucide (kebab, es. `check`, `map-pin`). Disegna Hugeicons a contorno con tratto bold, caricate da Iconify; color è blue, green, orange, red, purple, pink, teal, yellow o un tono, senza color un colore automatico per nome.
 
 ## Note di rendering
 

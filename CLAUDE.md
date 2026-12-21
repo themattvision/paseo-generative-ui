@@ -60,7 +60,7 @@ Plugin Paseo che porta in ogni chat l'equivalente di "Intelligent UI" di ChatGPT
 
 Squircle smoothing 1, giallo #fffb00 solo accento (mai pastiglie gialle piene con glifo nero), spaziature 4/8/12/16/24/32/48/64/96, mobile compatto con aree di tocco 44 punti, testi in italiano senza trattini come connettori né grassetto.
 
-Icone bold (21 dicembre 2026, richiesta di Matteo: «le icone le voglio tutte bold», un set già esistente, leggero e un minimo playful): sono Phosphor peso Bold, SVG inline in `client/openui/bold-icons.generated.ts`, disegnate da `Icon` in `client/openui/bold-icon.tsx`. Tutti i file importano `Icon as PaseoIcon` da lì, non da `@getpaseo/plugin/client/ui`. Per aggiungere un'icona: una riga in `ICONS` di `scripts/generate-bold-icons.ts` (`nome-lucide` oppure `nome-lucide:nome-phosphor`), poi `npm run icons`. Un nome fuori mappa ricade sulle icone Lucide dell'host.
+Icone (21 dicembre 2026, Matteo: bold, a contorno e non piene, set completo e non un elenco ridotto, colore pieno): Hugeicons (6.114 icone, MIT) caricate al momento dall'API pubblica di Iconify in `client/openui/bold-icon.tsx`, tratto portato da 1.5 a 2.2 (`prepareSvg` in `icon-name.ts`), colore da `iconColor` in `media.tsx`. Il nome Lucide degli agenti si prova com'è, poi con la tabella ALIASES, poi con la ricerca di Iconify; senza rete ricade sull'icona Lucide sottile dell'host. TRAPPOLA: prima c'erano 252 icone Phosphor copiate nel bundle (troppo poche, Matteo: «perché solo 250?»), tolte.
 
 ## Stato
 
