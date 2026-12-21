@@ -46,7 +46,7 @@ const ItemRow: Renderer = ({ props, renderNode }) => {
     const node = child as { typeName?: string; props?: Record<string, unknown> };
     if (node?.typeName !== "Title") return renderNode(child);
     const size = node.props?.size === "md" ? 18 : 16;
-    return <Text selectable style={{ color: theme.colors.foreground, fontSize: size, lineHeight: Math.round(size * 1.5), fontWeight: "500" }}>{String(node.props?.text ?? "")}</Text>;
+    return <Text selectable style={{ color: theme.colors.foreground, fontSize: size, lineHeight: 26, fontWeight: "600" }}>{String(node.props?.text ?? "")}</Text>;
   };
   const badges = layout.trailing.filter((child) => (child as { typeName?: string })?.typeName === "Badge").map((child, index) => <View key={index}>{renderNode(child)}</View>);
   // Il badge sta subito dopo il titolo (mai lontano a destra, SINTOMO 21 dicembre 2026: «pillola lontanissima da ciò a cui si riferisce»);
@@ -132,7 +132,7 @@ const Text_: Renderer = ({ props, renderNode }) => {
 
 const Caption: Renderer = ({ props }) => {
   const context = useUi();
-  return <Text selectable style={{ color: context.theme.colors.foreground, opacity: 0.85, fontSize: 15, lineHeight: 22 }}><LinkedText>{String(props.text ?? "")}</LinkedText></Text>;
+  return <Text selectable style={{ color: context.theme.colors.foreground, fontSize: 16, lineHeight: 26 }}><LinkedText>{String(props.text ?? "")}</LinkedText></Text>;
 };
 
 const badgeTone: Record<string, string> = {
