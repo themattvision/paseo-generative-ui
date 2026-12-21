@@ -110,6 +110,10 @@ Un form contiene campi e un submit. I tipi disponibili sono `input` (`text`, `nu
 {"type":"form","id":"nuovo-task","children":[{"type":"input","name":"titolo","label":"Titolo","required":true},{"type":"select","name":"priorita","label":"Priorità","options":[{"label":"Normale","value":"normal"},{"label":"Alta","value":"high"}]},{"type":"slider","name":"durata","label":"Durata","min":5,"max":60,"step":5,"initialValue":30}],"submit":{"label":"Invia","action":{"id":"create-task"}}}
 ```
 
+## icon
+
+Nota (Icon): `Icon(name, size?)` disegna l'icona con il nome Lucide (kebab, es. `check`, `map-pin`). Le icone sono Phosphor peso Bold, SVG inline in `client/openui/bold-icons.generated.ts`; un nome senza equivalente ricade sulla Lucide dell'host. Il colore è quello del tema del plugin. Per aggiungerne una: `npm run icons` dopo aver aggiunto la riga in `scripts/generate-bold-icons.ts`.
+
 ## Note di rendering
 
 Il catalogo usa i token semantici del tema Paseo. Su iOS i contenitori usano `borderCurve: "continuous"`; sul web `figma-squircle` calcola dopo il layout un percorso con smoothing 1 e lo applica con `clipPath: path(...)`. Il bordo è un layer separato e clippato, per evitare che venga tagliato dal clip.

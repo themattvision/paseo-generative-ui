@@ -1,5 +1,5 @@
 import { Text, View } from "react-native";
-import { Icon as PaseoIcon } from "@getpaseo/plugin/client/ui";
+import { Icon as PaseoIcon } from "./bold-icon.js";
 import type { MediaKind } from "../../shared/video.js";
 import { space } from "../ds/tokens.js";
 import { Squircle } from "../ds/squircle.js";

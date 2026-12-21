@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Animated, Easing, Platform, Pressable, Text, View } from "react-native";
-import { Icon as PaseoIcon } from "@getpaseo/plugin/client/ui";
+import { Icon as PaseoIcon } from "./bold-icon.js";
 import { useRpc } from "@getpaseo/plugin/client";
 import { loadMediaChunk, loadMediaInfo, type MediaKind } from "../../shared/video.js";
 import { getFinaleVideoV2 } from "../finale-video.js";

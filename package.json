@@ -17,12 +17,14 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "postinstall": "node scripts/patch-openui-zod.mjs",
-    "test": "tsx tests/spec.test.ts && tsx tests/openui.test.ts && tsx tests/video-full.test.ts && tsx tests/video-utils.test.ts && tsx tests/row-layout.test.ts && tsx tests/formula.test.ts && node scripts/check-client-bundle.mjs",
+    "test": "tsx tests/spec.test.ts && tsx tests/openui.test.ts && tsx tests/video-full.test.ts && tsx tests/video-utils.test.ts && tsx tests/row-layout.test.ts && tsx tests/formula.test.ts && tsx tests/bold-icons.test.ts && node scripts/check-client-bundle.mjs",
     "check:bundle": "node scripts/check-client-bundle.mjs",
+    "icons": "tsx scripts/generate-bold-icons.ts",
     "prompt": "tsx scripts/generate-openui-prompt.ts"
   },
   "devDependencies": {
     "@getpaseo/plugin": "0.13.0",
+    "@phosphor-icons/core": "^2.1.1",
     "@tanstack/react-query": "^5.90.11",
     "@types/node": "^22.20.5",
     "@types/react": "~19.2.0",

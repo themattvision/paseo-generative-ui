@@ -1,6 +1,6 @@
 import { createElement, useEffect, useRef, useState } from "react";
 import { Image, Platform, Pressable, Text, View } from "react-native";
-import { Icon as PaseoIcon } from "@getpaseo/plugin/client/ui";
+import { Icon as PaseoIcon } from "./bold-icon.js";
 import { useRpc } from "@getpaseo/plugin/client";
 import { loadVideo, loadVideoPoster } from "../../shared/video.js";
 import { space } from "../ds/tokens.js";

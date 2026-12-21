@@ -1,22 +1,17 @@
 import { useEffect, useState } from "react";
 import { Image, Pressable, View, type ViewStyle } from "react-native";
-import { Icon as PaseoIcon } from "@getpaseo/plugin/client/ui";
+import { Icon as PaseoIcon } from "./bold-icon.js";
 import { Squircle } from "../ds/squircle.js";
 import { ImageViewer } from "./image-viewer.js";
 import { isLocalImagePath, useResolvedImage } from "./local-image.js";
 import { radiusOf, useUi, type Renderer } from "./base.js";
+import { lucideName } from "./icon-name.js";
 
 // Icone Lucide per nome e foto (Image con URL, SearchImage con ricerca su Wikipedia e Commons).
 // Nessun riquadro e nessun bordo: la foto è il contenuto, come nel riferimento open-intelligent-ui.
 
 // Foto da URL http(s) oppure immagine incorporata dal server (data URI, per i file locali del Mac).
 const isHttpUrl = (value: string) => /^(https?:\/\/|data:image\/)/i.test(value);
-
-// L'SDK Paseo vuole i nomi Lucide in PascalCase ("MapPin"), mentre gli agenti scrivono kebab-case ("map-pin"):
-// un nome non riconosciuto non disegna NULLA, senza errori (SINTOMO: icone e segnaposto foto invisibili).
-// Si converte qui, in un punto solo; un nome già in PascalCase resta com'è.
-export const lucideName = (name: string): string =>
-  name.trim().split(/[-_\s]+/).filter(Boolean).map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join("") || "Circle";
 
 const Icon: Renderer = ({ props }) => {
   const { theme } = useUi();

@@ -1,5 +1,5 @@
 import type { PluginTimelineItemProps } from "@getpaseo/plugin/client";
-import { Icon as PaseoIcon } from "@getpaseo/plugin/client/ui";
+import { Icon as PaseoIcon } from "./openui/bold-icon.js";
 import { useEffect, useRef } from "react";
 import { Animated, Text, View } from "react-native";
 import type { ActionChipData } from "../shared/action-chip.js";

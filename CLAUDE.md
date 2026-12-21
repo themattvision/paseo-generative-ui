@@ -60,6 +60,8 @@ Plugin Paseo che porta in ogni chat l'equivalente di "Intelligent UI" di ChatGPT
 
 Squircle smoothing 1, giallo #fffb00 solo accento (mai pastiglie gialle piene con glifo nero), spaziature 4/8/12/16/24/32/48/64/96, mobile compatto con aree di tocco 44 punti, testi in italiano senza trattini come connettori né grassetto.
 
+Icone bold (21 dicembre 2026, richiesta di Matteo: «le icone le voglio tutte bold», un set già esistente, leggero e un minimo playful): sono Phosphor peso Bold, SVG inline in `client/openui/bold-icons.generated.ts`, disegnate da `Icon` in `client/openui/bold-icon.tsx`. Tutti i file importano `Icon as PaseoIcon` da lì, non da `@getpaseo/plugin/client/ui`. Per aggiungere un'icona: una riga in `ICONS` di `scripts/generate-bold-icons.ts` (`nome-lucide` oppure `nome-lucide:nome-phosphor`), poi `npm run icons`. Un nome fuori mappa ricade sulle icone Lucide dell'host.
+
 ## Stato
 
 Fasi 1 a 3 fatte (fondazione, catalogo, azioni, persistenza, HTML). Mancano verifiche visive reali su desktop e mobile (cliccare un bottone, resa web del frame HTML): aggiornare qui l'esito.

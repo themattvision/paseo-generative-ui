@@ -1,13 +1,13 @@
 import { useEffect, useRef } from "react";
 import { Animated, Easing, Image, Platform, Pressable, Text, View, type ViewStyle } from "react-native";
-import { Icon as PaseoIcon } from "@getpaseo/plugin/client/ui";
+import { Icon as PaseoIcon } from "./bold-icon.js";
 import { Squircle } from "../ds/squircle.js";
 import { space } from "../ds/tokens.js";
 import { openExternal } from "../web.js";
 import { useUi, type Renderer } from "./base.js";
 import { BadgeView } from "./badge.js";
 import { RefImage, isImageRef } from "./local-image.js";
-import { lucideName } from "./media.js";
+import { lucideName } from "./icon-name.js";
 
 // Componenti «ricchi» ispirati alle risposte di ChatGPT: scheda elemento, fonte in linea, grafico a barre, riquadro «In breve».
 

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Image, Modal, Platform, Pressable, ScrollView, View, useWindowDimensions } from "react-native";
-import { Icon as PaseoIcon } from "@getpaseo/plugin/client/ui";
+import { Icon as PaseoIcon } from "./bold-icon.js";
 import { Squircle } from "../ds/squircle.js";
 
 // Visualizzatore a schermo intero per le foto dei blocchi (16 novembre 2026, richiesta di Matteo: «se tocco

@@ -1,8 +1,8 @@
 import { useRef, useState } from "react";
 import { Animated, Pressable, Text, TextInput, View } from "react-native";
-import { Icon as PaseoIcon } from "@getpaseo/plugin/client/ui";
+import { Icon as PaseoIcon } from "./bold-icon.js";
 import { Squircle } from "../ds/squircle.js";
-import { lucideName } from "./media.js";
+import { lucideName } from "./icon-name.js";
 import { look, space } from "../ds/tokens.js";
 import { useUi, type Renderer } from "./base.js";
 
