@@ -5,7 +5,7 @@ import { createLibrary, defineComponent, useTriggerAction } from "./react-lang";
 import { openUiComponentDefs } from "../../shared/openui-signatures.js";
 import { Squircle } from "../ds/squircle.js";
 import { space, look } from "../ds/tokens.js";
-import { groupLinkTiles, insertItemDividers, mergeItemText, rowItemLayout } from "./row-layout.js";
+import { foldOpenButtons, groupLinkTiles, insertItemDividers, mergeItemText, rowItemLayout } from "./row-layout.js";
 import { Badge } from "./badge.js";
 import { LinkTile, TileGridContext } from "./link-tile.js";
 import { richRenderers } from "./rich-cards.js";
@@ -38,7 +38,7 @@ const Col: Renderer = ({ props, renderNode }) => {
   const { compact } = useUi();
   return (
     <View style={{ width: "100%", gap: gapOf(props.gap, compact ? space[8] : space[16]), alignItems: alignMap[props.align as keyof typeof alignMap] ?? "stretch" }}>
-      {groupLinkTiles(insertItemDividers(mergeItemText(props.children, compact)), compact).map((piece, index) => {
+      {groupLinkTiles(insertItemDividers(foldOpenButtons(mergeItemText(props.children, compact), compact)), compact).map((piece, index) => {
         const grid = (piece as { grid?: unknown[] })?.grid;
         if (!grid) return <Fragment key={index}>{renderNode(piece)}</Fragment>;
         // Due colonne con righe di pari altezza; un riquadro dispari resta da solo a mezza larghezza.

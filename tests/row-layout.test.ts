@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { groupLinkTiles, insertItemDividers, mergeItemText, rowItemLayout } from "../client/openui/row-layout.js";
+import { foldOpenButtons, groupLinkTiles, insertItemDividers, mergeItemText, rowItemLayout } from "../client/openui/row-layout.js";
 
 const n = (typeName: string, props: Record<string, unknown> = {}) => ({ typeName, props });
 
@@ -66,4 +66,19 @@ console.log("row-layout tests passed");
   assert.equal(pieces.length, 4);
   assert.equal(pieces[1].grid?.length, 3);
   assert.equal(pieces[3].grid, undefined);
+}
+
+// Pulsanti «Apri X» separati: ogni indirizzo entra nella voce giusta, gli altri pulsanti restano.
+{
+  const row = (text: string) => n("Row", { children: [n("Icon"), n("Title", { text }), n("Caption"), n("Badge", { text: "pubblicato" })] });
+  const open = (label: string, url: string) => n("Button", { label, action: { name: "OpenUrl", args: [{ k: "Str", v: url }] } });
+  const reply = n("Button", { label: "Apri Facebook", action: { name: "ToAssistant", args: [{ k: "Str", v: "https://no.it" }] } });
+  const out = foldOpenButtons([row("Instagram"), row("Instagram Trial"), row("YouTube Shorts"), row("Facebook"),
+    open("Apri Instagram", "https://ig.it/1"), open("Apri Instagram Trial", "https://ig.it/2"), n("Grid", { children: [open("Apri YouTube", "https://yt.it"), reply] })], false) as any[];
+  const url = (node: any) => node.props.children.find((child: any) => child.typeName === "Link")?.props.url;
+  assert.deepEqual(out.slice(0, 4).map(url), ["https://ig.it/1", "https://ig.it/2", "https://yt.it", undefined]);
+  assert.equal(out.length, 5);
+  assert.deepEqual(out[4].props.children, [reply]);
+  const single = [row("Guida"), open("Apri la guida", "https://g.it")];
+  assert.equal(foldOpenButtons(single, false), single);
 }

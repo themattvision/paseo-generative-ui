@@ -95,3 +95,58 @@ export function groupLinkTiles(children: unknown, compact: boolean): unknown[] {
   flush();
   return out;
 }
+
+// Pulsanti «Apri Instagram» separati dalle loro voci (22 dicembre 2026, resoconto «Il Reel è fuori»: cinque voci semplici e
+// sotto cinque pulsanti a tutta larghezza). Il pulsante che apre un indirizzo e nomina la voce diventa il Link della voce,
+// che così si disegna come riquadro. Vale anche per i blocchi già scritti e per gli agenti che non seguono la regola.
+type UiNode = { typeName?: string; props?: Record<string, unknown> };
+const kids = (node: UiNode) => (Array.isArray(node?.props?.children) ? (node.props!.children as UiNode[]) : []);
+const wordsOf = (value: unknown): string[] => String(value ?? "").toLowerCase().match(/[\p{L}\d]{3,}/gu) ?? [];
+
+/** Indirizzo aperto dal pulsante, solo se è l'unica cosa che fa. La forma dell'azione cambia fra testo letto e valutato. */
+function openUrlOf(node: UiNode): string | null {
+  if (node?.typeName !== "Button") return null;
+  const action = JSON.stringify(node.props?.action ?? "");
+  if (!/OpenUrl|open_url/.test(action) || /ToAssistant|continue_conversation|"Set"|"Reset"/.test(action)) return null;
+  const urls = new Set([...action.matchAll(/"(https?:\/\/[^"\\]+)"/g)].map((match) => match[1]));
+  return urls.size === 1 ? [...urls][0] : null;
+}
+
+export function foldOpenButtons(children: unknown, compact: boolean): unknown {
+  if (!Array.isArray(children)) return children;
+  const rows = (children as UiNode[]).flatMap((node) => {
+    const layout = node?.typeName === "Row" ? rowItemLayout(node.props?.children, compact) : null;
+    if (!layout || layout.body.some((child) => typeOf(child) === "Link")) return [];
+    const title = layout.body.find((child) => typeOf(child) === "Title") as UiNode | undefined;
+    const words = wordsOf(title?.props?.text);
+    return words.length > 0 ? [{ node, words }] : [];
+  });
+  const isButtonGroup = (node: UiNode) => ["Col", "Row", "Grid"].includes(node?.typeName ?? "") && kids(node).length > 0 && kids(node).every((child) => child?.typeName === "Button");
+  const buttons = (children as UiNode[]).flatMap((node) => (isButtonGroup(node) ? kids(node) : [node]))
+    .filter((node) => openUrlOf(node) && /^(apri|vedi|guarda|vai|open|view|watch)\b/i.test(String(node.props?.label ?? "")))
+    // Prima le etichette più precise: «Apri Instagram Trial» sceglie la sua voce prima di «Apri Instagram».
+    .sort((a, b) => wordsOf(b.props?.label).length - wordsOf(a.props?.label).length);
+  const links = new Map<UiNode, UiNode>();
+  const used = new Set<UiNode>();
+  for (const button of buttons) {
+    const label = wordsOf(button.props?.label);
+    const best = rows.filter((row) => !links.has(row.node) && label.includes(row.words[0]))
+      .map((row) => ({ row, score: row.words.filter((word) => label.includes(word)).length }))
+      .sort((a, b) => b.score - a.score || a.row.words.length - b.row.words.length)[0];
+    if (!best) continue;
+    links.set(best.row.node, button);
+    used.add(button);
+  }
+  if (links.size < 2) return children;
+  return (children as UiNode[]).flatMap((node) => {
+    if (used.has(node)) return [];
+    if (isButtonGroup(node)) {
+      const left = kids(node).filter((child) => !used.has(child));
+      return left.length === 0 ? [] : [{ ...node, props: { ...node.props, children: left } }];
+    }
+    const button = links.get(node);
+    if (!button) return [node];
+    const link = { ...button, typeName: "Link", props: { text: button.props?.label, url: openUrlOf(button) } };
+    return [{ ...node, props: { ...node.props, children: [...kids(node), link] } }];
+  });
+}
