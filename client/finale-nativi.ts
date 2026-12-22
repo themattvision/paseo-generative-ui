@@ -15,6 +15,8 @@ export interface NativoInvio {
   messaggio: string;
   valori?: unknown;
   immagini?: { data: string; mimeType: string }[];
+  /** File già caricati sul computer della chat. */
+  allegati?: any[];
 }
 
 export interface NativoProps {

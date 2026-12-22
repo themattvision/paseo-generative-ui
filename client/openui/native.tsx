@@ -143,9 +143,9 @@ const native = (name: string): Renderer => function Nativo(all) {
       <Blocco
         props={props} theme={ui.theme} compact={ui.compact} agentId={ui.agentId} value={value} onChange={onChange}
         chiave={`${ui.agentId}:${ui.rowId}:${name}:${props.label ?? props.title ?? props.kind ?? ""}`}
-        invia={async ({ etichetta, messaggio, valori, immagini }) => {
+        invia={async ({ etichetta, messaggio, valori, immagini, allegati }) => {
           const testo = actionMessage({ id: "openui", once: false, payload: { messaggio, valori: valori ?? {} } }, ui.rowId, ui.title, etichetta);
-          await paseo.agents.ref(ui.agentId).send(testo, immagini?.length ? { images: immagini } : undefined);
+          await paseo.agents.ref(ui.agentId).send(testo, { ...(immagini?.length ? { images: immagini } : {}), ...(allegati?.length ? { attachments: allegati } : {}) });
         }}
       >
         {name === "ShareCard" ? renderNode(props.children) : undefined}
