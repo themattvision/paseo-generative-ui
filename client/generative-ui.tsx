@@ -14,6 +14,7 @@ import { parseKnownNode, type Action, type KnownSpecNode, type SpecNode, validat
 import { actionMessage } from "../shared/action.js";
 import { takePressedLabel } from "./pressed.js";
 import { documentHtml } from "../shared/html.js";
+import { getFinaleHtml } from "./finale-html.js";
 import { Badge, Card, CheckGlyph, UiButton, UiText, type UiContext } from "./ds/components.js";
 import { Squircle } from "./ds/squircle.js";
 import { applyLook, look, space } from "./ds/tokens.js";
@@ -167,7 +168,12 @@ function Html({ node, context }: { node: Extract<KnownSpecNode, { type: "html" }
     setUrl(next);
     return () => URL.revokeObjectURL(next);
   }, [context.theme.colors.foreground, context.theme.colors.surface0, node.html]);
-  if (Platform.OS !== "web") return <SpecProblem message="Free HTML is available in the web client. On mobile this runtime does not expose safe local file writing." context={context} />;
+  if (Platform.OS !== "web") {
+    const bridge = getFinaleHtml();
+    if (!bridge) return <SpecProblem message="Free HTML is available in the web client. On mobile this runtime does not expose safe local file writing." context={context} />;
+    const Native = bridge.Html;
+    return <View style={{ height: node.height, width: "100%", overflow: "hidden", borderRadius: 16 }}><Native html={documentHtml(node.html, context.theme.colors.foreground, context.theme.colors.surface0)} height={node.height} /></View>;
+  }
   if (!url) return <View style={{ height: node.height }} />;
   return <View style={{ height: node.height, width: "100%", overflow: "hidden", borderRadius: 16 }}><DocumentFrame url={url} testID="generative-ui-html" /></View>;
 }
