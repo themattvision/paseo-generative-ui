@@ -447,7 +447,7 @@ export const openUiComponentDefs: { name: string; description: string; props: z.
   // BLOCCHI NATIVI (22 dicembre 2026): in Paseo Finale li disegna l'iPhone (client/finale-nativi.ts), altrove un ripiego.
   {
     name: "Map",
-    description: "Real Apple map with places. Each marker has a title plus lat and lng, or an address that the phone looks up. route draws the line through the markers in order. Tapping a place offers directions.",
+    description: "Real Apple map with places. Each marker has a title and an address that the phone looks up; lat and lng only when a tool or the user gave them, never from memory. route draws the line through the markers in order. Tapping a place offers directions.",
     props: z.object({
       markers: z.array(z.object({
         title: z.string(),
