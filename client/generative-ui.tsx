@@ -148,7 +148,7 @@ function KnownNode({ node, context }: { node: KnownSpecNode; context: UiContext 
     case "divider": return <View accessibilityRole="none" style={{ height: 1, width: "100%", backgroundColor: context.theme.colors.border }} />;
     case "progress": return <Progress node={node} context={context} />;
     case "table": return <DataTable node={node} context={context} />;
-    case "chart": return <Chart node={node} context={context} />;
+    case "chart": return <OpenUiContext.Provider value={context}><Chart node={node} /></OpenUiContext.Provider>;
     case "html": return <Html node={node} context={context} />;
     case "form": return <Form node={node} context={context} />;
     case "input":

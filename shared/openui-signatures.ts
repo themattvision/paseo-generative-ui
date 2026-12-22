@@ -145,7 +145,7 @@ export const openUiComponentDefs: { name: string; description: string; props: z.
   },
   {
     name: "Chart",
-    description: "Chart over data rows. The plugin draws bar and line.",
+    description: "Chart over data rows, with axes, legend and values on touch. x is the label column, series the numeric columns (same unit, up to 8). bar for amounts, line or area for a trend, pie or donut for parts of a whole, scatter for two numbers. stacked only for bar.",
     props: z.object({
       type: z.enum(["bar", "line", "area", "pie", "donut", "scatter"]),
       data: z.array(z.record(z.string(), z.union([z.string(), z.number()]))),

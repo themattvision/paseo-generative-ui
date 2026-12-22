@@ -1,5 +1,6 @@
 import { ScrollView, Text, View } from "react-native";
 import type { KnownSpecNode } from "../shared/spec.js";
+import { Grafico } from "./openui/chart.js";
 import { space } from "./ds/tokens.js";
 import { UiText, type UiContext } from "./ds/components.js";
 
@@ -11,11 +12,9 @@ export function DataTable({ node, context }: { node: Extract<KnownSpecNode, { ty
 function Cell({ value, align, context, header }: { value: string; align: "start" | "center" | "end"; context: UiContext; header?: boolean }) { return <Text selectable style={{ minWidth: 112, flex: 1, paddingHorizontal: space[12], paddingVertical: space[8], color: header ? context.theme.colors.foreground : context.theme.colors.foregroundMuted, fontSize: 13, fontWeight: header ? "700" : "400", textAlign: align === "start" ? "left" : align === "end" ? "right" : "center" }}>{value}</Text>; }
 function format(value: string | number | boolean | null | undefined) { return value === null || value === undefined ? "" : value === true ? "Yes" : value === false ? "No" : String(value); }
 
-export function Chart({ node, context }: { node: Extract<KnownSpecNode, { type: "chart" }>; context: UiContext }) {
-  const values = node.series.flatMap((series) => series.values);
-  const max = Math.max(1, ...values.map((value) => Math.abs(value)));
-  return <View style={{ gap: space[8] }} accessibilityLabel={`Chart ${node.kind === "bar" ? "bars" : "lines"}`}><View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[8] }}>{node.series.map((series, index) => <View key={series.label} style={{ flexDirection: "row", alignItems: "center", gap: space[4] }}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: index === 0 ? context.theme.colors.foreground : context.theme.colors.foregroundMuted }} /><UiText variant="caption" context={context}>{series.label}</UiText></View>)}</View>{node.kind === "bar" ? <Bars node={node} max={max} context={context} /> : <Lines node={node} max={max} context={context} />}</View>;
+// Il formato classico manda solo i valori: l'asse orizzontale è il numero d'ordine.
+export function Chart({ node }: { node: Extract<KnownSpecNode, { type: "chart" }> }) {
+  const lunga = Math.max(...node.series.map((series) => series.values.length));
+  const dati = Array.from({ length: lunga }, (_, i) => Object.fromEntries([["n", String(i + 1)], ...node.series.map((series) => [series.label, series.values[i] ?? null])]));
+  return <Grafico tipo={node.kind} dati={dati} x="n" serie={node.series.map((series) => series.label)} />;
 }
-
-function Bars({ node, max, context }: { node: Extract<KnownSpecNode, { type: "chart" }>; max: number; context: UiContext }) { return <View style={{ height: context.compact ? 144 : 184, flexDirection: "row", alignItems: "flex-end", gap: space[4], borderBottomWidth: 1, borderColor: context.theme.colors.border, paddingTop: space[12] }}>{node.series.flatMap((series, seriesIndex) => series.values.map((value, index) => <View key={`${series.label}-${index}`} accessibilityLabel={`${series.label}: ${value}`} style={{ flex: 1, minWidth: 4, height: `${Math.max(3, Math.abs(value) / max * 100)}%`, backgroundColor: seriesIndex === 0 ? context.theme.colors.foreground : context.theme.colors.foregroundMuted, borderTopWidth: seriesIndex === 0 ? 2 : 0, borderTopColor: seriesIndex === 0 ? "#fffb00" : "transparent" }} />))}</View>; }
-function Lines({ node, max, context }: { node: Extract<KnownSpecNode, { type: "chart" }>; max: number; context: UiContext }) { return <View style={{ height: context.compact ? 144 : 184, flexDirection: "row", alignItems: "flex-end", gap: space[4], borderBottomWidth: 1, borderColor: context.theme.colors.border, paddingTop: space[12] }}>{node.series.map((series, seriesIndex) => <View key={series.label} style={{ position: "absolute", inset: 0, flexDirection: "row", alignItems: "flex-end", gap: space[4] }}>{series.values.map((value, index) => <View key={index} accessibilityLabel={`${series.label}: ${value}`} style={{ flex: 1, height: `${Math.max(3, Math.abs(value) / max * 100)}%`, borderTopWidth: 2, borderTopColor: seriesIndex === 0 ? context.theme.colors.foreground : context.theme.colors.foregroundMuted, opacity: seriesIndex === 0 ? 1 : 0.62 }} />)}</View>)}</View>; }

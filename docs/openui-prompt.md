@@ -41,7 +41,7 @@ Table(columns: string[], rows: any[][]) — Table. Each row lists its cells in c
 Feedback(items: string[], title?: string) — Editable text and a note for each item. Sends all edits and notes together only when the user presses the send button.
 FlowDiagram(steps: {label: string, detail?: string}[]) — Vertical flow of steps. Tap a step to reveal its optional details.
 WeightedComparison(criteria: {label: string, weight: number}[], options: {label: string, scores: number[]}[]) — Compare options with weights the user can adjust locally. Weights and scores range from 0 to 10. List each option's scores in criteria order.
-Chart(type: "bar" | "line" | "area" | "pie" | "donut" | "scatter", data: Record<string, string | number>[], x?: string, series?: string[], format?: "number" | "currency" | "percent", currency?: string, stacked?: boolean, height?: number) — Chart over data rows. The plugin draws bar and line.
+Chart(type: "bar" | "line" | "area" | "pie" | "donut" | "scatter", data: Record<string, string | number>[], x?: string, series?: string[], format?: "number" | "currency" | "percent", currency?: string, stacked?: boolean, height?: number) — Chart over data rows, with axes, legend and values on touch. x is the label column, series the numeric columns (same unit, up to 8). bar for amounts, line or area for a trend, pie or donut for parts of a whole, scatter for two numbers. stacked only for bar.
 Divider() — Thin horizontal dividing line.
 Spacer() — Fills the free space in a Row.
 Grid(children: any[], columns?: number, minChildWidth?: number, gap?: number) — Grid with equal columns (default 2). With minChildWidth the columns stack on narrow screens.

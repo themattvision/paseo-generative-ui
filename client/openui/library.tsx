@@ -14,6 +14,8 @@ import { contentRenderers } from "./content.js";
 import { collapsibleRenderers } from "./collapsible.js";
 import { instagramRenderers } from "./instagram.js";
 import { controlRenderers } from "./controls.js";
+import { chartRenderers } from "./chart.js";
+import { colonneNumeriche, pesiColonne, staSulTelefono } from "./chart-logic.js";
 import { simulatorRenderers } from "./simulator.js";
 import { mediaRenderers } from "./media.js";
 import { lucideName } from "./icon-name.js";
@@ -275,39 +277,54 @@ const CopyButton: Renderer = ({ props }) => {
   );
 };
 
+/** Testo di una cella. Un componente (Badge, Link, Text) vale per la sua scritta, invece di sparire. */
+function cellText(value: unknown): string {
+  if (typeof value === "string" || typeof value === "number") return String(value);
+  if (typeof value === "boolean") return value ? "Sì" : "No";
+  const props = (value as { props?: { text?: unknown; label?: unknown } } | null)?.props;
+  const text = props?.text ?? props?.label;
+  return typeof text === "string" || typeof text === "number" ? String(text) : "";
+}
+
 const Table: Renderer = ({ props }) => {
-  const context = useUi();
-  const columns: string[] = props.columns ?? [];
-  const rows: unknown[][] = props.rows ?? [];
-  const cell = (value: unknown) => (typeof value === "string" || typeof value === "number" ? String(value) : "");
+  const { theme, compact } = useUi();
+  const columns: string[] = (props.columns ?? []).map(String);
+  const rows = ((props.rows ?? []) as unknown[][]).map((row) => row.map(cellText));
+  const weights = pesiColonne(columns, rows);
+  const numeric = colonneNumeriche(columns.length, rows);
   // Su telefono le colonne strette spezzano il testo: ogni riga diventa un blocco con il primo valore come titolo.
-  if (context.compact && columns.length > 2) {
+  if (compact && columns.length > 2 && !staSulTelefono(weights)) {
     return (
       <View style={{ width: "100%" }}>
         {rows.map((row, rowIndex) => (
-          <View key={rowIndex} style={{ paddingVertical: space[12], gap: space[4], borderTopWidth: rowIndex === 0 ? 0 : 1, borderColor: context.theme.colors.border }}>
-            <Text selectable style={{ color: context.theme.colors.foreground, fontSize: 16, lineHeight: 23, fontWeight: "600" }}>{cell(row[0])}</Text>
+          <View key={rowIndex} style={{ paddingVertical: space[12], gap: space[4], borderTopWidth: rowIndex === 0 ? 0 : 1, borderColor: theme.colors.border }}>
+            <Text selectable style={{ color: theme.colors.foreground, fontSize: 16, lineHeight: 23, fontWeight: "600" }}><LinkedText>{row[0] ?? ""}</LinkedText></Text>
             {columns.slice(1).map((column, offset) => (
-              <Text key={offset} selectable style={{ color: context.theme.colors.foregroundMuted, fontSize: 14, lineHeight: 20 }}>
-                {column}: <Text style={{ color: context.theme.colors.foreground }}><LinkedText>{cell(row[offset + 1])}</LinkedText></Text>
-              </Text>
+              <View key={offset} style={{ flexDirection: "row", gap: space[12] }}>
+                <Text selectable style={{ width: "36%", color: theme.colors.foregroundMuted, fontSize: 14, lineHeight: 20 }}>{column}</Text>
+                <Text selectable style={{ flex: 1, color: theme.colors.foreground, fontSize: 14, lineHeight: 20 }}><LinkedText>{row[offset + 1] ?? ""}</LinkedText></Text>
+              </View>
             ))}
           </View>
         ))}
       </View>
     );
   }
+  const cellStyle = (index: number) => ({
+    flexGrow: weights[index], flexShrink: 1, flexBasis: 0, paddingRight: index === columns.length - 1 ? 0 : space[12],
+    textAlign: numeric[index] ? "right" : "left",
+  } as const);
   return (
     <View style={{ width: "100%" }}>
-      <View style={{ flexDirection: "row" }}>
+      <View style={{ flexDirection: "row", alignItems: "flex-end" }}>
         {columns.map((column, index) => (
-          <Text key={index} selectable style={{ flex: 1, paddingVertical: space[8], paddingRight: space[8], color: context.theme.colors.foregroundMuted, fontSize: 12, fontWeight: "600" }}>{column}</Text>
+          <Text key={index} selectable style={{ ...cellStyle(index), paddingVertical: space[8], color: theme.colors.foregroundMuted, fontSize: 13, lineHeight: 18, fontWeight: "600" }}>{column}</Text>
         ))}
       </View>
       {rows.map((row, rowIndex) => (
-        <View key={rowIndex} style={{ flexDirection: "row", borderTopWidth: 1, borderColor: context.theme.colors.border }}>
-          {columns.map((_, cellIndex) => (
-            <Text key={cellIndex} selectable style={{ flex: 1, paddingVertical: space[12], paddingRight: space[8], color: context.theme.colors.foreground, fontSize: 14 }}><LinkedText>{cell(row[cellIndex])}</LinkedText></Text>
+        <View key={rowIndex} style={{ flexDirection: "row", borderTopWidth: 1, borderColor: theme.colors.border }}>
+          {columns.map((_, index) => (
+            <Text key={index} selectable style={{ ...cellStyle(index), paddingVertical: space[12], color: theme.colors.foreground, fontSize: 15, lineHeight: 20, fontWeight: index === 0 ? "600" : "400", fontVariant: numeric[index] ? ["tabular-nums"] : undefined }}><LinkedText>{row[index] ?? ""}</LinkedText></Text>
           ))}
         </View>
       ))}
@@ -315,30 +332,8 @@ const Table: Renderer = ({ props }) => {
   );
 };
 
-// Grafico a barre e a linee solo con View (niente react-native-svg nel runtime plugin).
-const Chart: Renderer = ({ props }) => {
-  const context = useUi();
-  const data: Record<string, string | number>[] = props.data ?? [];
-  const series: string[] = props.series ?? Object.keys(data[0] ?? {}).filter((key) => key !== props.x && typeof data[0]?.[key] === "number");
-  const max = Math.max(1, ...data.flatMap((row) => series.map((key) => Number(row[key]) || 0)));
-  const height = props.height ?? 160;
-  if (props.type !== "bar" && props.type !== "line") {
-    return <Text style={{ color: context.theme.colors.foregroundMuted, fontSize: 12 }}>Chart {props.type} is not available in the plugin yet.</Text>;
-  }
-  return (
-    <View style={{ width: "100%", height, flexDirection: "row", alignItems: "flex-end", gap: space[8] }}>
-      {data.map((row, index) => (
-        <View key={index} style={{ flex: 1, height: "100%", justifyContent: "flex-end", gap: space[4] }}>
-          <View style={{ height: `${Math.round(((Number(row[series[0]]) || 0) / max) * 100)}%`, borderRadius: 8, backgroundColor: context.theme.colors.accent, minHeight: 2 }} />
-          <Text numberOfLines={1} style={{ color: context.theme.colors.foregroundMuted, fontSize: 11 }}>{String(row[props.x ?? "x"] ?? "")}</Text>
-        </View>
-      ))}
-    </View>
-  );
-};
-
 const renderers: Record<string, Renderer> = {
-  Col, Row, Card, Title, Text: Text_, Caption, Badge, Button, CopyButton, AgentLink, Table, Chart, Audio, Feedback, ...visualRenderers, ...contentRenderers, ...collapsibleRenderers, ...instagramRenderers, ...controlRenderers, ...mediaRenderers, Video: VideoBlock, File: FileBlock, ...contactRenderers, ...richRenderers, ...simulatorRenderers,
+  Col, Row, Card, Title, Text: Text_, Caption, Badge, Button, CopyButton, AgentLink, Table, ...chartRenderers, Audio, Feedback, ...visualRenderers, ...contentRenderers, ...collapsibleRenderers, ...instagramRenderers, ...controlRenderers, ...mediaRenderers, Video: VideoBlock, File: FileBlock, ...contactRenderers, ...richRenderers, ...simulatorRenderers,
 };
 
 export const openUiLibrary = createLibrary({

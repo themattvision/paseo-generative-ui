@@ -96,7 +96,7 @@ Tabella con massimo 50 righe e 12 colonne. In compatto ogni riga diventa una car
 
 ## chart
 
-Grafico `bar` o `line`, con una o quattro serie e fino a 100 valori per serie. È disegnato con primitive View per funzionare senza SVG. Il primo tratto è in inchiostro con un micro accento giallo, gli altri sono neutri. Il donut non fa parte del catalogo perché senza SVG non resta pulito e coerente su tutte le piattaforme.
+Grafico `bar` o `line`, con una o quattro serie e fino a 100 valori per serie. Lo disegna lo stesso codice di `Chart` di OpenUI (`client/openui/chart.tsx`, solo View, niente SVG), che ha in più area, torta, ciambella e punti sparsi. Torta e ciambella diventano una barra divisa in parti con percentuali, che si confronta meglio degli spicchi. I colori vengono da una tavolozza verificata per il daltonismo, in ordine fisso.
 
 ```json
 {"type":"chart","kind":"bar","series":[{"label":"Uso","values":[12,18,9]}]}
