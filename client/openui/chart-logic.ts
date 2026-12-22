@@ -33,7 +33,7 @@ export function chiavi(dati: Riga[], x?: string, serie?: string[]): { x: string;
 }
 
 /** Tacche tonde (1, 2, 2,5, 5 per potenze di dieci) che contengono tutti i valori. */
-export function tacche(min: number, max: number, quante = 4): number[] {
+export function tacche(min: number, max: number, quante = 5): number[] {
   if (min === max) {
     if (min === 0) max = 1;
     else if (min > 0) min = 0;

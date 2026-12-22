@@ -5,6 +5,9 @@ import { useUi, type Renderer } from "./base.js";
 import { chiavi, corto, dominio, numero, passoEtichette, quote, tacche, TAVOLOZZA, temaScuro, type Riga } from "./chart-logic.js";
 import { formatBarValue } from "./rich-cards.js";
 
+/** Valore per esteso, senza i centesimi quando sono zero. */
+const esteso = (valore: number, formato?: string, valuta?: string) => (formato === "currency" && Number.isInteger(valore) ? formatBarValue(valore, formato, valuta).replace(",00", "") : formatBarValue(valore, formato, valuta));
+
 // Grafici disegnati solo con View: nel runtime dei plugin react-native-svg non c'è.
 // Un segmento di linea è una View ruotata, un'area è un rettangolo più un triangolo fatto con i bordi.
 
@@ -65,23 +68,23 @@ function Segmento({ da, a, colore }: { da: Punto; a: Punto; colore: string }) {
 }
 
 /** Riempimento fra la linea e lo zero, per un tratto con i due estremi dalla stessa parte. */
-function Riempimento({ da, a, zero, colore }: { da: Punto; a: Punto; zero: number; colore: string }) {
+function Riempimento({ da, a, zero, colore, velo }: { da: Punto; a: Punto; zero: number; colore: string; velo: number }) {
   const largo = a.x - da.x;
   const alto = Math.min(da.y, a.y);
   const basso = Math.max(da.y, a.y);
   const sale = a.y < da.y;
   return (
     <>
-      <View style={{ position: "absolute", left: da.x, top: basso, width: largo, height: Math.max(0, zero - basso), backgroundColor: colore, opacity: 0.14 }} />
+      <View style={{ position: "absolute", left: da.x, top: basso, width: largo, height: Math.max(0, zero - basso), backgroundColor: colore, opacity: velo }} />
       {basso - alto > 0.5 ? (
-        <View style={{ position: "absolute", left: da.x, top: alto, width: 0, height: 0, opacity: 0.14, borderBottomWidth: basso - alto, borderBottomColor: colore, ...(sale ? { borderLeftWidth: largo, borderLeftColor: "transparent" } : { borderRightWidth: largo, borderRightColor: "transparent" }) }} />
+        <View style={{ position: "absolute", left: da.x, top: alto, width: 0, height: 0, opacity: velo, borderBottomWidth: basso - alto, borderBottomColor: colore, ...(sale ? { borderLeftWidth: largo, borderLeftColor: "transparent" } : { borderRightWidth: largo, borderRightColor: "transparent" }) }} />
       ) : null}
     </>
   );
 }
 
 function Segnaposto({ punto, colore, fondo, grande }: { punto: Punto; colore: string; fondo: string; grande?: boolean }) {
-  const lato = grande ? 14 : 10;
+  const lato = grande ? 14 : 11;
   return <View style={{ position: "absolute", left: punto.x - lato / 2, top: punto.y - lato / 2, width: lato, height: lato, borderRadius: lato / 2, backgroundColor: colore, borderWidth: 2, borderColor: fondo }} />;
 }
 
@@ -127,7 +130,8 @@ function Piano({ tipo, etichette, serie, ascisse, impilate, altezza, formato, va
   const banda = largo / Math.max(1, conta);
   const x = (i: number) => {
     if (orizzontale) return (((ascisse?.[i] ?? 0) - orizzontale.min) / (orizzontale.max - orizzontale.min)) * largo;
-    return barre || conta === 1 ? (i + 0.5) * banda : (i / (conta - 1)) * largo;
+    // Pixel interi: fra due aree vicine non resta una fessura chiara.
+    return barre || conta === 1 ? (i + 0.5) * banda : Math.round((i / (conta - 1)) * largo);
   };
   const zero = y(Math.min(scala.max, Math.max(scala.min, 0)));
 
@@ -146,7 +150,7 @@ function Piano({ tipo, etichette, serie, ascisse, impilate, altezza, formato, va
 
   // Senza tocco le linee dicono l'ultimo valore, che è quello che si cerca di solito.
   const mostrato = scelto ?? (barre || tipo === "scatter" ? null : conta - 1);
-  const valore = (s: Serie, i: number) => { const v = s.valori[i]; return v === null || v === undefined ? "n.d." : formatBarValue(v, formato, valuta); };
+  const valore = (s: Serie, i: number) => { const v = s.valori[i]; return v === null || v === undefined ? "n.d." : esteso(v, formato, valuta); };
   const una = serie.length === 1;
   const valoriSopra = barre && una && conta > 0 && banda >= Math.max(...serie[0].valori.map((v) => (v === null ? 0 : corto(v, formato, valuta).length))) * 7.4;
   const conLettura = !una || !valoriSopra;
@@ -168,7 +172,7 @@ function Piano({ tipo, etichette, serie, ascisse, impilate, altezza, formato, va
             if (!p || !prima) return null;
             return (
               <View key={i} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}>
-                {pieno ? <Riempimento da={prima} a={p} zero={zero} colore={s.colore} /> : null}
+                {pieno ? <Riempimento da={prima} a={p} zero={zero} colore={s.colore} velo={una ? 0.14 : 0.06} /> : null}
                 <Segmento da={prima} a={p} colore={s.colore} />
               </View>
             );
@@ -262,7 +266,7 @@ function BarreStese({ etichette, serie, formato, valuta }: Aspetto & { etichette
         <View key={i} style={{ gap: space[4] }}>
           <View style={{ flexDirection: "row", alignItems: "baseline", gap: space[12] }}>
             <Text selectable style={{ flex: 1, color: theme.colors.foreground, fontSize: 15, lineHeight: 20 }}>{testo}</Text>
-            {una ? <Valore testo={serie[0].valori[i] === null ? "n.d." : formatBarValue(serie[0].valori[i] ?? 0, formato, valuta)} /> : null}
+            {una ? <Valore testo={serie[0].valori[i] === null ? "n.d." : esteso(serie[0].valori[i] ?? 0, formato, valuta)} /> : null}
           </View>
           {serie.map((s, n) => (
             <View key={n} style={{ flexDirection: "row", alignItems: "center", gap: space[8] }}>
@@ -304,7 +308,7 @@ function Parti({ etichette, valori, formato, valuta }: Aspetto & { etichette: st
           <View key={i} style={{ flexDirection: "row", alignItems: "center", gap: space[12], paddingVertical: space[8], borderTopWidth: i === 0 ? 0 : 1, borderColor: theme.colors.border }}>
             <Pallino colore={colori[i]} />
             <Text selectable style={{ flex: 1, color: theme.colors.foreground, fontSize: 15, lineHeight: 20 }}>{parte.nome}</Text>
-            {formato === "percent" ? null : <Text selectable style={{ color: theme.colors.foregroundMuted, fontSize: 14, lineHeight: 20, fontVariant: ["tabular-nums"] }}>{formatBarValue(parte.valore, formato, valuta)}</Text>}
+            {formato === "percent" ? null : <Text selectable style={{ color: theme.colors.foregroundMuted, fontSize: 14, lineHeight: 20, fontVariant: ["tabular-nums"] }}>{esteso(parte.valore, formato, valuta)}</Text>}
             <View style={{ minWidth: 48, alignItems: "flex-end" }}><Valore testo={`${corto(Number((parte.quota * 100).toFixed(1)))}%`} /></View>
           </View>
         ))}

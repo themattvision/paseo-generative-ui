@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { chiavi, colonneNumeriche, corto, dominio, numero, passoEtichette, quote, staSulTelefono, pesiColonne, tacche, temaScuro } from "../client/openui/chart-logic.js";
 
-assert.deepEqual(tacche(0, 100), [0, 25, 50, 75, 100]);
+assert.deepEqual(tacche(0, 100), [0, 20, 40, 60, 80, 100]);
 assert.deepEqual(tacche(0, 0.3), [0, 0.1, 0.2, 0.3]);
-assert.deepEqual(tacche(-30, 60), [-50, -25, 0, 25, 50, 75]);
-assert.deepEqual(tacche(0, 0), [0, 0.25, 0.5, 0.75, 1]);
+assert.deepEqual(tacche(-30, 60), [-40, -20, 0, 20, 40, 60]);
+assert.deepEqual(tacche(0, 0), [0, 0.2, 0.4, 0.6, 0.8, 1]);
 assert.ok(tacche(5, 5)[0] === 0);
 for (const [a, b] of [[3, 17], [1200, 98000], [0.001, 0.0042], [-5, -1]]) {
   const t = tacche(a, b);
