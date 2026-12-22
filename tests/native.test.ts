@@ -16,8 +16,8 @@ assert.equal(dataBreve(start, leggiData("2026-12-25T01:00")), "gio 24 dic, 18:30
 assert.equal(dataBreve(start, null, true), "gio 24 dic");
 assert.equal(scriviData(fineEvento(start, null, false)), "2026-12-24T19:30");
 assert.equal(scriviData(fineEvento(start, leggiData("2026-12-24T10:00"), false)), "2026-12-24T19:30", "una fine prima dell'inizio non vale");
-assert.match(linkCalendario({ title: "Cena & amici", start, end: fineEvento(start, null, false) }), /text=Cena%20%26%20amici&dates=20261224T183000\/20261224T193000$/);
-assert.match(linkCalendario({ title: "Natale", start: leggiData("2026-12-25")!, end: fineEvento(leggiData("2026-12-25")!, null, true), allDay: true }), /dates=20261225\/20261226$/);
+assert.match(linkCalendario({ title: "Cena & amici", start, end: fineEvento(start, null, false) }), /text=Cena%20%26%20amici&dates=20261224T183000%2F20261224T193000$/);
+assert.match(linkCalendario({ title: "Natale", start: leggiData("2026-12-25")!, end: fineEvento(leggiData("2026-12-25")!, null, true), allDay: true }), /dates=20261225%2F20261226$/);
 
 const esempi = [
   'Map([{title: "Prato della Valle", address: "Prato della Valle, Padova"}, {title: "Stazione", lat: 45.4177, lng: 11.8807}], true)',
