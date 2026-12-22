@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { generativeUiSchema } from "../shared/generative-ui.js";
 import { MAX_SPEC_DEPTH, MAX_SPEC_NODES, validateSpec } from "../shared/spec.js";
-import { actionMessage } from "../shared/action.js";
+import { actionMessage, parseActionRow } from "../shared/action.js";
 import { sanitizeHtml } from "../shared/html.js";
 
 const valid = {
@@ -34,6 +34,9 @@ assert.equal(/script|onclick|javascript:|https?:|\/\//i.test(sanitized), false, 
 let deep: Record<string, unknown> = { type: "text", text: "fine" };
 for (let index = 0; index < MAX_SPEC_DEPTH; index += 1) deep = { type: "stack", children: [deep] };
 assert.equal(validateSpec(deep).ok, false, "la profondità oltre il limite deve fallire");
+
+assert.equal(parseActionRow(actionMessage({ id: "ok", once: true }, "riga-7", "Offerta riga=falsa", "Sì, procedi")), "riga-7", "la riga del pulsante premuto deve tornare indietro");
+assert.equal(parseActionRow("Sì, procedi"), undefined, "un messaggio normale non è un pulsante");
 
 const many = { type: "stack", children: Array.from({ length: MAX_SPEC_NODES }, (_, index) => ({ type: "text", text: String(index) })) };
 assert.equal(validateSpec(many).ok, false, "un numero di nodi oltre il limite deve fallire");

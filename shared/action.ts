@@ -33,3 +33,9 @@ export function parseActionLabel(text: string): string | undefined {
   }
   return "Action sent";
 }
+
+// La riga (blocco) a cui appartiene un messaggio di azione UI: Finale ci segna il pulsante premuto.
+export function parseActionRow(text: string): string | undefined {
+  if (!text.startsWith(PREFIX)) return undefined;
+  return / id=\S+ riga=(\S+) titolo=/.exec(text)?.[1];
+}

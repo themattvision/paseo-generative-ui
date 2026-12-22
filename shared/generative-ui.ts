@@ -18,6 +18,8 @@ const generativeUiShape = z.object({
   rowId: z.string().min(1).optional(),
   /** Copia uscita a metà turno e rimessa sotto la risposta finale con un altro id: questa non si disegna più. */
   spostato: z.boolean().optional(),
+  /** Pulsanti già premuti: li aggiunge Finale leggendo i messaggi della chat, il server non li scrive mai. */
+  scelte: z.array(z.string()).optional(),
   spec: specNodeSchema.optional(),
   // Il tetto vero sul testo (senza immagini) lo applica il bridge; qui c'è solo il margine per i data URI.
   openui: z.string().max(maxOpenUiChars + maxEmbeddedImagesBytes * 2).optional(),

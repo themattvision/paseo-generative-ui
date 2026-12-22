@@ -178,10 +178,14 @@ function withAlpha(color: string, alpha: number): string {
 }
 
 // Aspetto condiviso da Button e AgentLink.
-function ButtonView({ label, variant, color, icon, disabled, block, onPress }: {
+export function ButtonView({ label, variant: requested, color, icon: requestedIcon, disabled, block, onPress }: {
   label: string; variant?: string; color?: string; icon?: string; disabled?: boolean; block?: boolean; onPress: () => void;
 }) {
   const context = useUi();
+  // La scelta già fatta resta segnata sul pulsante (Finale la ricava dai messaggi della chat).
+  const chosen = context.scelte?.includes(label) === true;
+  const variant = chosen ? "solid" : requested;
+  const icon = chosen ? "check" : requestedIcon;
   const solid = variant === "solid" || variant === undefined;
   const tinted = variant === "soft" || variant === "outline";
   const labelColor = solid ? context.theme.colors.surface0 : context.theme.colors.foreground;
@@ -203,7 +207,7 @@ function ButtonView({ label, variant, color, icon, disabled, block, onPress }: {
     return (
       <Pressable
         accessibilityRole="button"
-        accessibilityState={{ disabled: disabled === true }}
+        accessibilityState={{ disabled: disabled === true, selected: chosen }}
         disabled={disabled}
         onPress={onPress}
         style={{ minHeight: 44, alignSelf: block ? "stretch" : "flex-start" }}
@@ -220,7 +224,7 @@ function ButtonView({ label, variant, color, icon, disabled, block, onPress }: {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled: disabled === true }}
+      accessibilityState={{ disabled: disabled === true, selected: chosen }}
       disabled={disabled}
       onPressIn={() => springTo(0.94)}
       onPressOut={() => springTo(1)}

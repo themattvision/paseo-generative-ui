@@ -52,6 +52,7 @@ function GenerativeUiContent({ data, theme, layout, agentId, embedded = false }:
     rowId: data.rowId ?? "riga-senza-id",
     title: data.title,
     audioSources: data.audioSources,
+    scelte: data.scelte,
     onAction: async (event) => {
       try {
         await paseo.agents.ref(agentId).send(actionMessage(event, data.rowId ?? "riga-senza-id", data.title, takePressedLabel()));
@@ -61,7 +62,7 @@ function GenerativeUiContent({ data, theme, layout, agentId, embedded = false }:
         throw error;
       }
     },
-  }), [agentId, data.rowId, data.title, data.audioSources, layout.compact, paseo, theme, toast]);
+  }), [agentId, data.rowId, data.title, data.audioSources, data.scelte, layout.compact, paseo, theme, toast]);
   if (data.openui !== undefined) return <OpenUiBlock title={data.title} openui={data.openui} context={context} embedded={embedded} />;
   if (data.spec === undefined) return null;
   return <GenerativeUiBlock title={data.title} spec={data.spec} context={context} embedded={embedded} />;
