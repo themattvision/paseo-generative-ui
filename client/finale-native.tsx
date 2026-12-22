@@ -32,3 +32,4 @@ export function CorniceUi({ theme, compact, agentId, children }: {
 }
 
 export { EmbeddedGenerativeUi as Blocco, ButtonView as Pulsante, Icon as Icona, BadgeView as Etichetta, Squircle };
+export { dataBreve, fineEvento, leggiData, scriviData } from "./openui/dates.js";

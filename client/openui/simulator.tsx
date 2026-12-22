@@ -3,7 +3,7 @@ import { Animated, Easing, Pressable, Text, View, type TextStyle } from "react-n
 import { Squircle } from "../ds/squircle.js";
 import { space } from "../ds/tokens.js";
 import { useUi, type Renderer } from "./base.js";
-import { StepButton } from "./controls.js";
+import { SliderTrack } from "./controls.js";
 import { evaluateFormula } from "./formula.js";
 import { formatBarValue } from "./rich-cards.js";
 
@@ -32,26 +32,16 @@ function SmoothNumber({ value, format, currency, style }: { value: number | null
   return <Text selectable style={style}>{value === null ? "—" : formatBarValue(shown, format, currency)}</Text>;
 }
 
-// Stile dello Slider di controls.tsx: traccia da 4 px e passi −/+ da 44 px.
 function SimulatorSlider({ input, value, currency, onChange }: { input: SimInput; value: number; currency: string; onChange: (next: number) => void }) {
   const { theme } = useUi();
   const { min, max, step } = bounds(input);
-  const clamp = (next: number) => Math.min(max, Math.max(min, next));
-  const fraction = (value - min) / (max - min);
-  const stepButton = (sign: 1 | -1) => <StepButton sign={sign} onPress={() => onChange(clamp(Number((value + sign * step).toFixed(6))))} />;
   return (
     <View style={{ width: "100%", gap: space[4] }}>
       <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
         <Text selectable style={{ color: theme.colors.foregroundMuted, fontSize: 13, lineHeight: 18, fontWeight: "500" }}>{input.label ?? input.name}</Text>
         <Text style={{ color: theme.colors.foreground, fontSize: 13, fontWeight: "600", fontVariant: ["tabular-nums"] }}>{formatBarValue(value, input.format, currency)}</Text>
       </View>
-      <View style={{ flexDirection: "row", alignItems: "center" }}>
-        {stepButton(-1)}
-        <View style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: theme.colors.border, overflow: "hidden" }}>
-          <View style={{ width: `${Math.round(fraction * 100)}%`, height: 4, backgroundColor: theme.colors.foreground }} />
-        </View>
-        {stepButton(1)}
-      </View>
+      <SliderTrack value={value} min={min} max={max} step={step} label={input.label ?? input.name} onChange={onChange} />
     </View>
   );
 }

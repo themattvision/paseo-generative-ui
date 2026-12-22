@@ -398,7 +398,7 @@ export const openUiComponentDefs: { name: string; description: string; props: z.
   },
   {
     name: "Slider",
-    description: "Numeric value between min and max, with label and unit (% or $). Adjusted with the −/+ steps.",
+    description: "Numeric value between min and max, with label and unit (% or $). Dragged on the iPhone, adjusted with the −/+ steps elsewhere.",
     props: z.object({
       value: bindable(z.number()),
       min: z.number(),
@@ -443,6 +443,129 @@ export const openUiComponentDefs: { name: string; description: string; props: z.
         format: z.enum(["number", "currency", "percent"]).optional(),
       })).optional(),
     }),
+  },
+  // BLOCCHI NATIVI (22 dicembre 2026): in Paseo Finale li disegna l'iPhone (client/finale-nativi.ts), altrove un ripiego.
+  {
+    name: "Map",
+    description: "Real Apple map with places. Each marker has a title plus lat and lng, or an address that the phone looks up. route draws the line through the markers in order. Tapping a place offers directions.",
+    props: z.object({
+      markers: z.array(z.object({
+        title: z.string(),
+        address: z.string().optional(),
+        lat: z.number().optional(),
+        lng: z.number().optional(),
+        detail: z.string().optional(),
+        icon: z.string().optional(),
+      })),
+      route: z.boolean().optional(),
+      height: z.number().optional(),
+      view: z.enum(["standard", "satellite"]).optional(),
+      showUser: z.boolean().optional(),
+    }),
+  },
+  {
+    name: "CalendarEvent",
+    description: "An appointment the user can add to the calendar with one tap; the system form opens filled in. start and end are local ISO dates (2026-12-24T18:30), alarm is minutes before.",
+    props: z.object({
+      title: z.string(),
+      start: z.string(),
+      end: z.string().optional(),
+      location: z.string().optional(),
+      notes: z.string().optional(),
+      allDay: z.boolean().optional(),
+      alarm: z.number().optional(),
+    }),
+  },
+  {
+    name: "Agenda",
+    description: "The user's own calendar for the next days, read on the phone only after a tap. The user decides whether to send it to you.",
+    props: z.object({ days: z.number().optional(), label: z.string().optional() }),
+  },
+  {
+    name: "Reminder",
+    description: "A to-do for the Reminders app of the iPhone, saved with one tap. due is a local ISO date.",
+    props: z.object({ title: z.string(), due: z.string().optional(), notes: z.string().optional() }),
+  },
+  {
+    name: "Timer",
+    description: "Countdown the user starts, with a notification at the end. For cooking, breaks, exercises.",
+    props: z.object({ seconds: z.number(), label: z.string().optional(), message: z.string().optional() }),
+  },
+  {
+    name: "MessageDraft",
+    description: "A message ready to send by mail, sms or whatsapp: the user reads it, taps, and sends it from the real app. Never sent by itself.",
+    props: z.object({
+      channel: z.enum(["mail", "sms", "whatsapp"]),
+      to: z.string(),
+      text: z.string(),
+      subject: z.string().optional(),
+      name: z.string().optional(),
+    }),
+  },
+  {
+    name: "ContactActions",
+    description: "Call, write, or save to the address book the person of a ContactCard. Goes right below the card.",
+    props: z.object({ phone: z.string(), name: z.string().optional(), email: z.string().optional() }),
+  },
+  {
+    name: "Speech",
+    description: "Text read aloud by the phone. text is what is read; label is the title shown. language like it-IT.",
+    props: z.object({ text: z.string(), label: z.string().optional(), language: z.string().optional() }),
+  },
+  {
+    name: "PhoneInput",
+    description: "Asks the user for something only the phone has and sends it to you when they confirm: photo (from the library), camera, livephoto, file, contact, location, qr (any code or barcode).",
+    props: z.object({
+      kind: z.enum(["photo", "camera", "livephoto", "file", "contact", "location", "qr"]),
+      label: z.string(),
+      note: z.string().optional(),
+    }),
+  },
+  {
+    name: "DatePicker",
+    description: "Native date or time picker bound to a $ variable holding a local ISO string (2026-12-24T18:30).",
+    props: z.object({
+      value: bindable(z.string()),
+      label: z.string().optional(),
+      mode: z.enum(["date", "time", "datetime"]).optional(),
+      min: z.string().optional(),
+      max: z.string().optional(),
+    }),
+  },
+  {
+    name: "Secret",
+    description: "A private value (code, address, number) hidden until Face ID, with a copy button. Never for passwords or keys you should not have read.",
+    props: z.object({ label: z.string(), value: z.string() }),
+  },
+  {
+    name: "PrintDocument",
+    description: "A document the user can print, save as PDF or share: quote, checklist, letter. html is simple HTML without scripts.",
+    props: z.object({ title: z.string(), html: z.string(), note: z.string().optional() }),
+  },
+  {
+    name: "Sensor",
+    description: "Live reading from the phone: compass, level (spirit level), steps (today), altitude (pressure and height change), bluetooth (devices nearby).",
+    props: z.object({ kind: z.enum(["compass", "level", "steps", "altitude", "bluetooth"]), label: z.string().optional() }),
+  },
+  {
+    name: "PhoneStatus",
+    description: "Battery, network, free space and model of the user's phone, plus its brightness.",
+    props: z.object({ label: z.string().optional() }),
+  },
+  {
+    name: "Motion",
+    description: "Short vector animation. name is success, celebrate or loading; or src with the https address of a Lottie file.",
+    props: z.object({ name: z.enum(["success", "celebrate", "loading"]).optional(), src: z.string().optional(), height: z.number().optional() }),
+  },
+  {
+    name: "Hero",
+    description: "Opening with a living colour gradient behind title and subtitle. At most one per answer, only for celebrations, covers or presentations.",
+    props: z.object({ title: z.string(), subtitle: z.string().optional(), colors: z.array(z.string()).optional(), height: z.number().optional() }),
+  },
+  {
+    name: "ShareCard",
+    description: "Wraps content the user may want to send to someone: below it a button turns it into an image to share or save.",
+    props: z.object({ children: node, label: z.string().optional() }),
   },
 ];
 

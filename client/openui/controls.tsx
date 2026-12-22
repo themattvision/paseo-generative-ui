@@ -4,7 +4,8 @@ import { Icon as PaseoIcon } from "./bold-icon.js";
 import { Squircle } from "../ds/squircle.js";
 import { lucideName } from "./icon-name.js";
 import { look, space } from "../ds/tokens.js";
-import { useUi, type Renderer } from "./base.js";
+import { getNativo } from "../finale-nativi.js";
+import { useUi, type Props, type Renderer } from "./base.js";
 
 // Componenti con stato. Una prop $variabile arriva come campo reattivo (value e setValue) e aggiorna lo store
 // di react-lang; un valore fisso resta nello stato locale del componente.
@@ -40,7 +41,7 @@ function FieldLabel({ text }: { text?: string }) {
   return <Text selectable style={{ color: theme.colors.foregroundMuted, fontSize: 13, lineHeight: 18, fontWeight: "500" }}>{text}</Text>;
 }
 
-const Input: Renderer = ({ props }) => {
+export function TextField({ props }: Pick<Props, "props">) {
   const { theme } = useUi();
   const [value, setValue] = useBound<string | number>(props.value);
   const numeric = props.type === "number";
@@ -65,7 +66,7 @@ const Input: Renderer = ({ props }) => {
       </Squircle>
     </View>
   );
-};
+}
 
 const TextAreaBlock: Renderer = ({ props }) => {
   const { theme } = useUi();
@@ -161,7 +162,27 @@ export function StepButton({ sign, onPress }: { sign: 1 | -1; onPress: () => voi
   );
 }
 
-// Nessun trascinamento: RN core non ha uno slider. Il valore si regola con i passi −/+ (aree di tocco 44).
+/** Riga dello slider, uguale per Slider e Simulator: su Finale il cursore dell'iPhone si trascina, altrove restano i passi −/+. */
+export function SliderTrack({ value, min, max, step, label, onChange }: { value: number; min: number; max: number; step: number; label?: string; onChange: (next: number) => void }) {
+  const { theme, compact, agentId } = useUi();
+  // I passi decimali (0,1) sporcano le somme: 0.1 + 0.2 = 0.30000000000000004.
+  const clamp = (next: number) => Math.min(max, Math.max(min, Number(next.toFixed(6))));
+  const Cursore = getNativo("SliderTrack");
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center" }}>
+      <StepButton sign={-1} onPress={() => onChange(clamp(value - step))} />
+      {Cursore ? (
+        <Cursore props={{ min, max, step, label }} theme={theme} compact={compact} agentId={agentId} chiave="" invia={async () => {}} value={value} onChange={(next: number) => onChange(clamp(next))} />
+      ) : (
+        <View style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: theme.colors.border, overflow: "hidden" }}>
+          <View style={{ width: `${Math.round(((value - min) / (max - min)) * 100)}%`, height: 4, backgroundColor: theme.colors.foreground }} />
+        </View>
+      )}
+      <StepButton sign={1} onPress={() => onChange(clamp(value + step))} />
+    </View>
+  );
+}
+
 const Slider: Renderer = ({ props }) => {
   const { theme } = useUi();
   const [value, setValue] = useBound<number>(props.value);
@@ -170,23 +191,15 @@ const Slider: Renderer = ({ props }) => {
   const step = Number(props.step) > 0 ? Number(props.step) : 1;
   const clamp = (next: number) => Math.min(max, Math.max(min, next));
   const current = clamp(Number(value) || 0);
-  const fraction = (current - min) / (max - min);
   const unit = String(props.unit ?? "");
   const shown = unit === "$" ? `$${current}` : `${current}${unit}`;
-  const stepButton = (label: string, next: number) => <StepButton sign={label === "−" ? -1 : 1} onPress={() => setValue(clamp(next))} />;
   return (
     <View style={{ width: "100%", gap: space[4] }}>
       <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
         <FieldLabel text={props.label} />
         <Text style={{ color: theme.colors.foreground, fontSize: 13, fontWeight: "600", fontVariant: ["tabular-nums"] }}>{shown}</Text>
       </View>
-      <View style={{ flexDirection: "row", alignItems: "center" }}>
-        {stepButton("−", current - step)}
-        <View style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: theme.colors.border, overflow: "hidden" }}>
-          <View style={{ width: `${Math.round(fraction * 100)}%`, height: 4, backgroundColor: theme.colors.foreground }} />
-        </View>
-        {stepButton("+", current + step)}
-      </View>
+      <SliderTrack value={current} min={min} max={max} step={step} label={props.label} onChange={setValue} />
     </View>
   );
 };
@@ -207,5 +220,5 @@ const Checkbox: Renderer = ({ props }) => {
 };
 
 export const controlRenderers: Record<string, Renderer> = {
-  Input, TextArea: TextAreaBlock, Select, SegmentedControl, Slider, Checkbox,
+  Input: ({ props }) => <TextField props={props} />, TextArea: TextAreaBlock, Select, SegmentedControl, Slider, Checkbox,
 };
