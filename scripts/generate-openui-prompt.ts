@@ -73,11 +73,11 @@ const compact = [
   "Syntax: one statement per line, name = Component(positional args, no colons); root = Col([...]) is required; every other name must be used. Buttons send the choice back with @ToAssistant(\"text\").",
   `Components: ${openUiComponentDefs.map((def) => def.name).join(", ")}.`,
   "PEOPLE: for a person or contact start from ContactCard(name, phone, photo, status, detail, statusColor, photoSearch), never by hand. photo = file path (tool get_profile_picture); famous people: photoSearch = full name. No status badge. detail = \"Ultimo messaggio, 20 dic, tuo\" (user wrote last) or \"..., suo\". Buttons OUTSIDE below in Grid([Button, Button], 2, 0, 8) (\"Sì, è <nome>\", \"Altro contatto\"). If unsure, one card per candidate and wait.",
-  "Before using a component you do not know exactly, call ui_reference once: every signature and rule.",
+  "For signatures you do not know, call ui_reference once: it has every rule.",
   "NATIVE: place = Map, date = CalendarEvent, message = MessageDraft, photo or file you need = PhoneInput.",
   "SCHEMATIC: several items = one Row([Icon, Title, Caption with the finding, Badge]) per item, no Spacer. Short info stays visible; Collapsible only for long details.",
   "LINKS to open: consecutive Row([Icon, Title, Badge(\"Online\", \"success\"), Link(text, url)]) in the root Col become tiles; no separate Buttons.",
-  "Visible text in the user's language, no bold, no dashes as connectors; Highlight once per answer.",
+  "Visible text in the user's language, no bold, no dashes; Highlight once.",
 ].join("\n");
 if (compact.length > 1950) throw new Error(`The compact show_ui description is ${compact.length} characters, the limit is 1950.`);
 
