@@ -24,6 +24,7 @@ import { withAnswerRule } from "./shared/answer-rule.js";
 import { defaultBridgePort, preferences } from "./shared/preferences.js";
 import { sanitizeGenerativeUiData } from "./shared/html.js";
 import { loadAgentTokens, loadImagePaths, loadOrCreateBridgeToken, saveImagePaths, readRows, removeRows, saveAgentTokens, saveRow } from "./server/persistence.js";
+import { missingRows } from "./server/missing-rows.js";
 
 function tryListen(bridge: Server, port: number): Promise<boolean> {
   return new Promise((resolve) => {
@@ -226,8 +227,9 @@ export default function contribute(server: PluginServerContext) {
   function replayLater(agentId: string, attempt: number) {
     setTimeout(async () => {
       try {
-        // Il client deduplica per id: righe già presenti vengono aggiornate sul posto, non raddoppiate.
-        for (const row of await readRows(agentId)) await append(agentId, row.id, row.data, false);
+        if (!paseo) throw new Error("Generative UI bridge is not initialized yet.");
+        const { timeline } = paseo.agents.ref(agentId);
+        for (const row of await missingRows(await readRows(agentId), (options) => timeline.refetch(options))) await append(agentId, row.id, row.data, false);
         replayed.add(agentId);
       } catch (error) {
         if (attempt < 20) replayLater(agentId, attempt + 1);
