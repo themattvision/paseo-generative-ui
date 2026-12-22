@@ -3,7 +3,7 @@
 // icone (whitelist dell'host), quindi lo SVG arriva dall'API pubblica di Iconify e si disegna inline con l'Icon dell'host.
 // Il nome Lucide degli agenti si prova così com'è (Hugeicons usa spesso gli stessi nomi), poi con la ricerca di Iconify.
 // shortcut: senza rete o con un nome introvabile si ricade sull'icona Lucide sottile dell'host; un'icona sola alla volta.
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { View } from "react-native";
 import { Icon as HostIcon } from "@getpaseo/plugin/client/ui";
 import { iconKey, lucideName, prepareSvg } from "./icon-name.js";
@@ -22,6 +22,9 @@ const ALIASES: Record<string, string> = {
 
 
 const cache = new Map<string, Promise<string | null>>();
+// Icone già arrivate, lette subito al primo disegno. SINTOMO senza: scorrendo una chat ogni icona che rientra sullo
+// schermo resta vuota per un fotogramma e si disegna due volte.
+const ready = new Map<string, string | null>();
 
 async function fetchSvg(name: string): Promise<string | null> {
   const response = await fetch(`${API}/${PREFIX}/${name}.svg`);
@@ -37,7 +40,7 @@ function loadIcon(key: string): Promise<string | null> {
       const search = await fetch(`${API}/search?query=${encodeURIComponent(key.replace(/-/g, " "))}&prefix=${PREFIX}&limit=32`);
       const first = search.ok ? ((await search.json()) as { icons?: string[] }).icons?.[0] : undefined;
       return first ? fetchSvg(first.slice(PREFIX.length + 1)) : null;
-    })().catch(() => null);
+    })().catch(() => null).then((svg) => { ready.set(key, svg); return svg; });
     cache.set(key, pending);
   }
   return pending;
@@ -45,15 +48,17 @@ function loadIcon(key: string): Promise<string | null> {
 
 export function Icon({ name, size = 20, color }: { name: string; size?: number; color?: string }) {
   const key = iconKey(name);
-  const [svg, setSvg] = useState<string | null | undefined>(undefined);
+  const [svg, setSvg] = useState<string | null | undefined>(() => ready.get(key));
   useEffect(() => {
     let alive = true;
-    setSvg(undefined);
+    setSvg(ready.get(key));
+    if (ready.has(key)) return;
     void loadIcon(key).then((value) => { if (alive) setSvg(value); });
     return () => { alive = false; };
   }, [key]);
+  const icon = useMemo(() => (svg ? { svg: prepareSvg(svg, color, size) } : undefined), [svg, color, size]);
   // Durante il caricamento uno spazio vuoto della stessa misura, così la riga non salta.
   if (svg === undefined) return <View style={{ width: size, height: size }} />;
-  if (svg === null) return <HostIcon name={lucideName(name)} size={size} color={color} />;
-  return <HostIcon icon={{ svg: prepareSvg(svg, color, size) }} size={size} color={color} />;
+  if (!icon) return <HostIcon name={lucideName(name)} size={size} color={color} />;
+  return <HostIcon icon={icon} size={size} color={color} />;
 }

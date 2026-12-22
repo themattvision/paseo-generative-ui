@@ -4,13 +4,15 @@ Ogni agente avviato in Paseo con il plugin attivo ha lo strumento MCP `show_ui` 
 
 ## Quando usarlo
 
-Usalo quando l'interfaccia aiuta più del testo:
+SEMPRE, per la risposta finale alla persona (Matteo, 22 dicembre 2026, «deve sempre e solo rispondere con la Intelligence UI, quella è la risposta»). Tutto sta dentro il blocco, poi si chiude con UNA frase breve sull'esito, che serve alle notifiche. Paseo Finale nasconde quella frase e le note intermedie a turno finito (restano aprendo la riga del lavoro), salvo testi oltre 400 caratteri, domande e link che nel blocco non ci sono. La regola sta in `shared/answer-rule.ts`.
+
+Come scegliere la forma:
 - confronti e dati: tabella o grafico invece di elenchi lunghi;
 - scelte o input dell'utente: form, select, slider, bottoni invece di domande a ruota;
 - stati e riepiloghi: stat, progress, list con stati, callout per avvisi;
 - diagrammi o infografiche statiche: componente `html` (solo HTML/SVG, niente script).
 
-Non usarlo per risposte brevi, spiegazioni discorsive o quando il testo basta. Dopo il blocco scrivi al massimo una riga di commento.
+Solo testo quando la risposta va a un altro agente o a un programma, quando la persona chiede testo o codice grezzo, o quando `show_ui` non c'è.
 
 ## Come chiamarlo
 

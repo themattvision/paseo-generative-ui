@@ -9,7 +9,7 @@ import { openUiComponentDefs } from "../shared/openui-signatures.js";
 const root = join(__dirname, "..");
 
 const preamble = [
-  "Use show_ui with the openui field when you want to show a card, a summary, a table or a chart in the chat.",
+  "The final answer to the person IS one show_ui block (openui field), always, even when it is short. Close with one short sentence and no other text.",
   "If the user needs a control before the turn ends, write a fenced ```openui block in your visible assistant message. Close the fence before resuming work. Show that block only once. Use show_ui for local files, audio, video, and for blocks you intend to update by id.",
   "The OpenUI text must contain a root = Col([...]) line; every other line defines a component used by root.",
   "Write all visible text in the language the user is writing in. Use full sentences, no bold, no asterisks and no dashes as connectors.",
@@ -67,7 +67,7 @@ writeFileSync(
 // La descrizione dello strumento è quindi una versione corta (sotto 1950 caratteri) con le regole che contano di più;
 // il prompt completo si legge chiamando lo strumento `ui_reference` (il risultato di una chiamata non viene tagliato).
 const compact = [
-  "Adds or updates an interface block in the chat timeline. Pass openui (OpenUI Lang); call it as the LAST tool of the turn.",
+  "Your answer to the person IS this block, always: all inside it, then ONE short sentence. Pass openui (OpenUI Lang), LAST in the turn.",
   "Syntax: one statement per line, name = Component(positional args, no colon syntax); the text must contain root = Col([...]); every other name must be used by another line. In buttons use @ToAssistant(\"text\") to send the choice back.",
   `Components: ${openUiComponentDefs.map((def) => def.name).join(", ")}.`,
   "PEOPLE: when you show or mention a person or contact start from ContactCard(name, phone, photo, status, detail, statusColor, photoSearch), never a hand-made Card. photo = file path (WhatsApp picture: tool get_profile_picture); famous public figures: photoSearch = full name. No status badge. detail = \"Ultimo messaggio, 20 dic, tuo\" (the user wrote last) or \"Ultimo messaggio, 18 dic, suo\". Buttons go OUTSIDE below the card in Grid([Button, Button], 2, 0, 8) (\"Sì, è <nome>\", \"Altro contatto\"). If unsure who, one card per candidate and wait for the choice.",

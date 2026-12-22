@@ -1,3 +1,4 @@
+import { ANSWER_RULE } from "../shared/answer-rule.js";
 import { OPENUI_COMPACT, OPENUI_PROMPT } from "../shared/openui-prompt.generated.js";
 
 // Il programma MCP gira come script inline (node --eval) e non può importare moduli: la descrizione
@@ -78,7 +79,7 @@ async function handle(line) {
   try { request = JSON.parse(line); } catch { return; }
   if (request.method === "notifications/initialized") return;
   if (request.method === "initialize") {
-    send({ jsonrpc: "2.0", id: request.id, result: { protocolVersion: request.params?.protocolVersion ?? "2024-11-05", capabilities: { tools: {} }, serverInfo: { name: "generative-ui", version: "1.0.0" } } });
+    send({ jsonrpc: "2.0", id: request.id, result: { protocolVersion: request.params?.protocolVersion ?? "2024-11-05", capabilities: { tools: {} }, serverInfo: { name: "generative-ui", version: "1.0.0" }, instructions: ${JSON.stringify(ANSWER_RULE)} } });
     return;
   }
   if (request.method === "tools/list") {

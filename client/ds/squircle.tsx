@@ -26,7 +26,8 @@ export function Squircle({ children, style, radius = 20, fill = true }: Squircle
   const resolved = StyleSheet.flatten(style) ?? {};
   const { borderWidth, borderColor, ...contentStyle } = resolved;
   return (
-    <View onLayout={onLayout} style={fill ? { width: "100%", alignSelf: "stretch" } : { alignSelf: "flex-start" }}>
+    // La misura serve solo al ritaglio del web: sul telefono farebbe disegnare due volte ogni riquadro.
+    <View onLayout={Platform.OS === "web" ? onLayout : undefined} style={fill ? { width: "100%", alignSelf: "stretch" } : { alignSelf: "flex-start" }}>
       <View
         style={[{
           width: fill ? "100%" : undefined,

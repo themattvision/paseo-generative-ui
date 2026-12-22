@@ -152,3 +152,9 @@ try {
 }
 
 console.log("openui tests passed");
+
+import { ANSWER_RULE, withAnswerRule } from "../shared/answer-rule.js";
+assert.deepEqual(withAnswerRule({ cwd: "/a" }), { cwd: "/a", systemPrompt: ANSWER_RULE });
+assert.deepEqual(withAnswerRule({ systemPrompt: "mie" }), { systemPrompt: "mie" });
+const limited = { providerOptions: { disallowedTools: ["Bash"] } };
+assert.equal(withAnswerRule(limited), limited);

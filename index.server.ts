@@ -20,6 +20,7 @@ import {
   maxGenerativeUiDataBytes,
 } from "./shared/generative-ui.js";
 import { maxOpenUiChars } from "./shared/openui-signatures.js";
+import { withAnswerRule } from "./shared/answer-rule.js";
 import { defaultBridgePort, preferences } from "./shared/preferences.js";
 import { sanitizeGenerativeUiData } from "./shared/html.js";
 import { loadAgentTokens, loadImagePaths, loadOrCreateBridgeToken, saveImagePaths, readRows, removeRows, saveAgentTokens, saveRow } from "./server/persistence.js";
@@ -337,7 +338,7 @@ export default function contribute(server: PluginServerContext) {
     ...request,
     env: { ...request.env, GENERATIVE_UI_AGENT_TOKEN: agentToken },
     config: {
-      ...request.config,
+      ...withAnswerRule(request.config),
       mcpServers: {
         ...request.config.mcpServers,
         "generative-ui": {
