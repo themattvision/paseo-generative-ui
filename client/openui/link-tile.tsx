@@ -10,7 +10,7 @@ import { space } from "../ds/tokens.js";
 import { openExternal } from "../web.js";
 import { useUi } from "./base.js";
 import { Icon as PaseoIcon } from "./bold-icon.js";
-import { iconColor, iconPalette } from "./media.js";
+import { iconColor, iconPalette } from "./icon-color.js";
 
 // Luce di stato nell'angolo in alto a destra, «cerchio al contrario» (22 dicembre 2026, schizzo di Matteo). Il bordo della luce
 // è CONCAVO: piena nell'angolo, si assottiglia lungo il bordo alto e quello destro. Il centro del gradiente sta quindi

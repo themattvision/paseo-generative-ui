@@ -125,4 +125,5 @@ Il plugin applica da solo squircle, colori e spaziature di Matteo. Tu limiti il 
 - testi in italiano, brevi, senza trattini come connettori e senza grassetto o asterischi;
 - un solo accento per blocco, niente decorazioni inutili;
 - pensa al mobile: poche colonne di tabella, etichette corte, un campo per riga nei form;
+- i colori dicono il vero: verde = sì, fatto, funziona; rosso = no, non si può, errore; arancio = attenzione o in parte; il resto `neutral` o `info`. Icona, Badge e testo della stessa riga devono concordare (spunta con `success`, X con `danger`). Durate, numeri e passi a mano sono neutri;
 - nell'`html` non servono stili di colore: usa i token che il plugin inietta.

@@ -13,7 +13,7 @@ import { Icon as PaseoIcon } from "./bold-icon.js";
 import { ButtonView } from "./button.js";
 import { TextField, useBound } from "./controls.js";
 import { dataBreve, fineEvento, leggiData, linkCalendario } from "./dates.js";
-import { iconColor } from "./media.js";
+import { iconColor } from "./icon-color.js";
 
 const SOLO_IPHONE = "Si usa da Paseo Finale, sull'iPhone.";
 

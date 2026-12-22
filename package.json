@@ -17,7 +17,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "postinstall": "node scripts/patch-openui-zod.mjs",
-    "test": "tsx tests/spec.test.ts && tsx tests/openui.test.ts && tsx tests/video-full.test.ts && tsx tests/video-utils.test.ts && tsx tests/row-layout.test.ts && tsx tests/formula.test.ts && tsx tests/bold-icon.test.ts && tsx tests/chart.test.ts && tsx tests/native.test.ts && node scripts/check-client-bundle.mjs",
+    "test": "tsx tests/spec.test.ts && tsx tests/openui.test.ts && tsx tests/video-full.test.ts && tsx tests/video-utils.test.ts && tsx tests/row-layout.test.ts && tsx tests/formula.test.ts && tsx tests/bold-icon.test.ts && tsx tests/icon-color.test.ts && tsx tests/chart.test.ts && tsx tests/native.test.ts && node scripts/check-client-bundle.mjs",
     "check:bundle": "node scripts/check-client-bundle.mjs",
     "prompt": "tsx scripts/generate-openui-prompt.ts"
   },

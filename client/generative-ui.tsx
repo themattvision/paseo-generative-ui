@@ -1,3 +1,4 @@
+import { iconPalette } from "./openui/icon-color.js";
 import type { PluginTimelineItemProps } from "@getpaseo/plugin/client";
 import type { PluginTheme } from "@getpaseo/plugin";
 import { useClaimedByFinale, type EmbeddedProps } from "./finale-bridge.js";
@@ -186,7 +187,7 @@ function Stat({ node, context }: { node: Extract<KnownSpecNode, { type: "stat" }
 }
 
 function Callout({ node, context }: { node: Extract<KnownSpecNode, { type: "callout" }>; context: UiContext }) {
-  const color = node.tone === "success" ? context.theme.colors.statusSuccess : node.tone === "warning" ? context.theme.colors.statusWarning : node.tone === "danger" ? context.theme.colors.statusDanger : context.theme.colors.accent;
+  const color = node.tone === "success" ? context.theme.colors.statusSuccess : node.tone === "warning" ? context.theme.colors.statusWarning : node.tone === "danger" ? context.theme.colors.statusDanger : iconPalette.blue;
   return <Squircle radius={20} style={{ backgroundColor: context.theme.colors.surface1, borderColor: color, borderWidth: 1 }}><View style={{ padding: context.compact ? space[12] : space[16], gap: space[4], borderLeftWidth: 3, borderLeftColor: color }}><UiText variant="heading" context={context}>{node.title}</UiText><UiText context={context}>{node.text}</UiText></View></Squircle>;
 }
 

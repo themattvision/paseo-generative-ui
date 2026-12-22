@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Animated, Easing, Image, Platform, Pressable, Text, View, type ViewStyle } from "react-native";
 import { Icon as PaseoIcon } from "./bold-icon.js";
+import { iconPalette, meaningColor } from "./icon-color.js";
 import { Squircle } from "../ds/squircle.js";
 import { space } from "../ds/tokens.js";
 import { openExternal } from "../web.js";
@@ -112,10 +113,10 @@ const BarList: Renderer = ({ props }) => {
   );
 };
 
-// Il viola non è nel tema: il Badge lo mappa sull'accento, qui serve un tono proprio.
+// Senza tono il riquadro è blu, neutro: il verde vale solo per una buona notizia (22 dicembre 2026, Matteo).
 const highlightColor: Record<string, (colors: Record<string, string>) => string> = {
   success: (colors) => colors.statusSuccess,
-  info: (colors) => colors.accent,
+  info: () => iconPalette.blue,
   warning: (colors) => colors.statusWarning,
   purple: () => "#8b5cf6",
 };
@@ -130,12 +131,13 @@ const tint = (color: string): string => {
 
 const Highlight: Renderer = ({ props, renderNode }) => {
   const { theme } = useUi();
-  const color = (highlightColor[props.tone ?? "success"] ?? highlightColor.success)(theme.colors as Record<string, string>);
+  const color = (highlightColor[props.tone ?? "info"] ?? highlightColor.info)(theme.colors as Record<string, string>);
+  const meaning = meaningColor(String(props.icon ?? ""));
   return (
     <Squircle radius={16} style={{ backgroundColor: tint(color) }}>
       <View style={{ padding: space[16], gap: space[8] }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: space[8] }}>
-          <PaseoIcon name={lucideName(String(props.icon ?? "sparkles"))} size={18} color={color} />
+          <PaseoIcon name={lucideName(String(props.icon ?? "sparkles"))} size={18} color={meaning ? iconPalette[meaning] : color} />
           <Text selectable style={{ color, fontSize: 16, lineHeight: 22, fontWeight: "600" }}>{String(props.title ?? "")}</Text>
         </View>
         {renderNode(props.children)}

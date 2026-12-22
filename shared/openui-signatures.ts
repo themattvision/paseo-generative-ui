@@ -287,7 +287,7 @@ export const openUiComponentDefs: { name: string; description: string; props: z.
   },
   {
     name: "Icon",
-    description: "Bold icon by Lucide name in kebab-case (map-pin, star, clock, coffee, phone, globe, heart, calendar), drawn in a full color. color: blue, green, orange, red, purple, pink, teal, yellow or info, success, warning, danger; omit it for an automatic color per icon. Use it next to a text, in a Row.",
+    description: "Bold icon by Lucide name in kebab-case (map-pin, star, clock, coffee, phone, globe, heart, calendar), drawn in a full color. color: blue, green, orange, red, purple, pink, teal, yellow or info, success, warning, danger; omit it for an automatic color per icon. check is always green, x always red, alert always orange. Use it next to a text, in a Row.",
     props: z.object({
       name: z.string(),
       size: z.number().optional(),
@@ -334,7 +334,7 @@ export const openUiComponentDefs: { name: string; description: string; props: z.
   },
   {
     name: "Highlight",
-    description: "Tinted box for the key point (\"In breve\"): title with icon, then children in a list, for example Highlight(\"In breve\", [Text(\"...\")]). Use it AT MOST ONCE per answer, for the single most important point. tone success, info, warning or purple.",
+    description: "Tinted box for the key point (\"In breve\"): title with icon, then children in a list, for example Highlight(\"In breve\", [Text(\"...\")]). Use it AT MOST ONCE per answer, for the single most important point. tone info (default, neutral), success only for good news, warning for a limit or a problem, or purple.",
     props: z.object({
       title: z.string(),
       children: node,

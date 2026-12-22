@@ -1,4 +1,5 @@
 import { Text, View } from "react-native";
+import { badgeColor } from "./badge.js";
 import { Squircle } from "../ds/squircle.js";
 import { space } from "../ds/tokens.js";
 import { useUi, type Renderer } from "./base.js";
@@ -21,10 +22,6 @@ export function nameFontSize(name: string): number {
   return 16;
 }
 
-const toneColor: Record<string, string> = {
-  neutral: "foregroundMuted", info: "accent", success: "statusSuccess", warning: "statusWarning", danger: "statusDanger", purple: "accent", pink: "accent",
-};
-
 const ContactCard: Renderer = ({ props }) => {
   const { theme } = useUi();
   const name = String(props.name ?? "").trim();
@@ -32,7 +29,7 @@ const ContactCard: Renderer = ({ props }) => {
   // Foto cercata su Wikipedia e Commons: SOLO per personaggi pubblici noti (photoSearch = nome e cognome), mai per contatti privati.
   const photoSearch = !photo && typeof props.photoSearch === "string" && props.photoSearch.trim() ? props.photoSearch.trim() : undefined;
   const fontSize = nameFontSize(name);
-  const tone = (theme.colors as Record<string, string>)[toneColor[props.statusColor ?? "success"] ?? "statusSuccess"];
+  const tone = badgeColor(props.statusColor ?? "success", theme.colors as Record<string, string>);
   return (
     <View style={{ width: "100%", maxWidth: CARD_MAX_WIDTH }}>
       <Squircle radius={20} style={{ backgroundColor: theme.colors.surface1, borderWidth: 2, borderColor: theme.colors.foregroundMuted }}>
