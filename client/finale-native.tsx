@@ -32,5 +32,7 @@ export function CorniceUi({ theme, compact, agentId, children }: {
 }
 
 export { EmbeddedGenerativeUi as Blocco, ButtonView as Pulsante, Icon as Icona, BadgeView as Etichetta, Squircle };
+// L'app dice come si apre una chat: qui non c'è `client.openScreen` del plugin.
+export { installAgentNav as installaAperturaChat } from "./agent-nav.js";
 export { dataBreve, fineEvento, leggiData, scriviData } from "./openui/dates.js";
 export { iconColor as coloreIcona } from "./openui/icon-color.js";
