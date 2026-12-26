@@ -15,6 +15,11 @@ export function positionFromX(x: number, width: number, durationMs: number): num
   return Math.round(ratio * durationMs);
 }
 
+/** Audio finito (tempi in secondi): il tasto play deve ripartire da capo. */
+export function atEnd(currentTime: number, duration: number): boolean {
+  return duration > 0 && currentTime >= duration - 0.05;
+}
+
 /** Pezzo del video (base64 da video.chunk) in byte. */
 export function decodeChunk(base64: string): Uint8Array {
   const binary = atob(base64);

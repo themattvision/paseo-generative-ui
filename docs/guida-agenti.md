@@ -44,7 +44,7 @@ Bottoni e form ti arrivano come messaggio: `[Azione UI] id=<azione> riga=<riga> 
 
 ## Far ascoltare un file nella chat
 
-Su Paseo desktop, web e Finale iPhone, usa `root = Col([Audio("/percorso/assoluto/registrazione.wav", "Registrazione originale")])`. Usa un file sul computer che esegue il daemon. Chi legge avvia l’audio premendo «Ascolta».
+Il lettore suona dentro la chat ovunque, anche nell’app Paseo del telefono (dal 26 dicembre 2026): mai una pagina web, un link o un `Video` al suo posto. Usa `root = Col([Audio("/percorso/assoluto/registrazione.wav", "Registrazione originale")])`. Usa un file sul computer che esegue il daemon. Più suoni da confrontare = un `Audio` per riga, ognuno con la sua etichetta: quando ne parte uno l’altro si ferma. Chi legge avvia l’audio con il tasto play.
 
 Il plugin riproduce i piccoli WAV PCM come sono. Con FFmpeg converte gli altri formati leggibili, come MP3, M4A, AAC, FLAC, OGG e Opus. Per registrazioni lunghe riproduce i primi due minuti e lo indica accanto al player. Il file viene letto al momento dell’ascolto. Su Finale iPhone il lettore è nativo (play, barra, tempi). Sull’app Paseo originale del telefono il blocco invita ad aprire la stessa chat su desktop.
 

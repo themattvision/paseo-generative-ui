@@ -188,7 +188,7 @@ export const openUiComponentDefs: { name: string; description: string; props: z.
   },
   {
     name: "Audio",
-    description: "Inline audio player on Paseo desktop, web and Finale iPhone (the original Paseo phone app shows a note instead). Pass an absolute local file path on the daemon (WAV, MP3, M4A, AAC, FLAC, OGG, Opus, or another audio format FFmpeg can read), then an optional label. Playback starts on click. For long recordings the player previews the first two minutes.",
+    description: "Inline audio player (play and pause, draggable bar, times) that plays inside the chat everywhere: Paseo phone app, desktop, web and Finale iPhone. Use it for every sound, voice note, song or recording instead of a link, a web page or a Video. Pass an absolute local file path on the daemon (WAV, MP3, M4A, AAC, FLAC, OGG, Opus, or another audio format FFmpeg can read), then an optional label. Playback starts on click. For long recordings the player previews the first two minutes.",
     props: z.object({
       src: z.string().min(1).max(2048),
       label: z.string().max(200).optional(),

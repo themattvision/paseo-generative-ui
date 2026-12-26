@@ -4,12 +4,17 @@ import { access, type FileHandle } from "node:fs/promises";
 import { delimiter, isAbsolute, join } from "node:path";
 import { Readable } from "node:stream";
 
-const sampleRate = 16_000;
+// Qualità piena: con 16 kHz mono gli effetti sonori e la musica suonavano come al telefono (26 dicembre 2026).
+const sampleRate = 44_100;
+const channels = 2;
+const pcmBytesPerSecond = sampleRate * channels * 2;
 const previewSeconds = 120;
-const pcmPreviewBytes = sampleRate * 2 * previewSeconds;
+const pcmPreviewBytes = pcmBytesPerSecond * previewSeconds;
 // One extra second tells us whether the audio was actually cut, without trusting container duration metadata.
-const maxPcmBytes = sampleRate * 2 * (previewSeconds + 1);
+const maxPcmBytes = pcmBytesPerSecond * (previewSeconds + 1);
 const maxMp3Bytes = 1024 * 1024;
+// Sopra il minuto il bitrate si dimezza: due minuti restano sotto maxMp3Bytes.
+const bitrate = (pcmBytes: number) => (pcmBytes <= pcmBytesPerSecond * 60 ? "128k" : "64k");
 const timeoutMs = 60_000;
 
 async function findFfmpeg(): Promise<string> {
@@ -102,10 +107,11 @@ export async function loadLocalAudio(file: FileHandle, size: number): Promise<Au
   const ffmpeg = await findFfmpeg();
   // The inherited descriptor supports seeking (for example an M4A with its index at the end).
   // The whitelist prevents nested media references from opening local paths or going online.
-  const pcm = await convert(ffmpeg, ["-protocol_whitelist", "fd", "-fd", "3", "-i", "fd:", "-map", "0:a:0", "-vn", "-sn", "-dn", "-t", String(previewSeconds + 1), "-ac", "1", "-ar", String(sampleRate), "-f", "s16le", "pipe:1"], file.fd, maxPcmBytes);
+  const pcm = await convert(ffmpeg, ["-protocol_whitelist", "fd", "-fd", "3", "-i", "fd:", "-map", "0:a:0", "-vn", "-sn", "-dn", "-t", String(previewSeconds + 1), "-ac", String(channels), "-ar", String(sampleRate), "-f", "s16le", "pipe:1"], file.fd, maxPcmBytes);
   if (!pcm.length) throw new Error("Il file non contiene audio riproducibile.");
   const clipped = pcm.length > pcmPreviewBytes;
-  const bytes = await convert(ffmpeg, ["-f", "s16le", "-ar", String(sampleRate), "-ac", "1", "-i", "pipe:0", "-map_metadata", "-1", "-c:a", "libmp3lame", "-b:a", "48k", "-f", "mp3", "pipe:1"], Readable.from(pcm.subarray(0, pcmPreviewBytes)), maxMp3Bytes);
+  const preview = pcm.subarray(0, pcmPreviewBytes);
+  const bytes = await convert(ffmpeg, ["-f", "s16le", "-ar", String(sampleRate), "-ac", String(channels), "-i", "pipe:0", "-map_metadata", "-1", "-c:a", "libmp3lame", "-b:a", bitrate(preview.length), "-f", "mp3", "pipe:1"], Readable.from(preview), maxMp3Bytes);
   if (!bytes.length) throw new Error("Non riesco a creare l'anteprima audio.");
   return { bytes, mime: "audio/mpeg", clipped };
 }
